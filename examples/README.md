@@ -26,6 +26,10 @@ backend properties or native library installation are needed.
 | [SetuFileRetention.java](SetuFileRetention.java) | One offline age-based file sweep, retained range and recovery of that range | No; stop the partition's owner first |
 | [SetuMemoryRetention.java](SetuMemoryRetention.java) | Lossy timed expiry of unacknowledged data and `OFFSET_OUT_OF_RANGE` | No |
 
+## Action items
+
+- [ ] Add a runnable end-to-end Setu demo under `examples/` that starts a local broker, produces and consumes messages, and acknowledges them. Document how to run it and what output to expect.
+
 ## Client examples
 
 Start a local plaintext broker in the first terminal:
