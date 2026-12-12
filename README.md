@@ -238,36 +238,36 @@ A result's target percentage describes that workload and runner, not a universal
 The badges and expandable report below come from resource-enforced CI runs. Optional contributor PC diagnostics follow in their own section. CI publication continues when contributor evidence is absent or fails validation; invalid evidence still reports its failure separately.
 
 <!-- benchmark-metrics-badges:start -->
-[![in-memory: 500.00K/s target, 499.99K/s CI, 100% qualified](benchmark-badges/in-memory-sustained.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
-[![file: 250.00K/s target, 149.42K/s CI, 60% unqualified](benchmark-badges/file-sustained.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
+[![in-memory: 500.00K/s target, 499.99K/s CI, 100% unqualified](benchmark-badges/in-memory-sustained.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
+[![file: 250.00K/s target, 249.99K/s CI, 100% unqualified](benchmark-badges/file-sustained.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
 <!-- benchmark-metrics-badges:end -->
 
 <details>
 <summary>Latest CI target diagnostics and qualification details</summary>
 
 <!-- benchmark-target-diagnostics:start -->
-[![memory p99: 0.54 ms at target (CI)](benchmark-badges/memory-target-latency.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
-[![memory resources: 47% CPU, 256 MiB heap (CI)](benchmark-badges/memory-target-resources.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
-[![memory JFR: 1.66 GiB/s alloc, 9.5 ms GC (CI)](benchmark-badges/memory-target-jfr.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
-[![file p99: 13824.43 ms at target (CI)](benchmark-badges/file-target-latency.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
-[![file resources: 60% CPU, 124 MiB heap (CI)](benchmark-badges/file-target-resources.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
-[![file JFR: 0.66 GiB/s alloc, 24.5 ms GC (CI)](benchmark-badges/file-target-jfr.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
+[![memory p99: 1908.41 ms at target (CI)](benchmark-badges/memory-target-latency.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
+[![memory resources: 76% CPU, 254 MiB heap (CI)](benchmark-badges/memory-target-resources.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
+[![memory JFR: 1.65 GiB/s alloc, 52.9 ms GC (CI)](benchmark-badges/memory-target-jfr.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
+[![file p99: 5955.91 ms at target (CI)](benchmark-badges/file-target-latency.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
+[![file resources: 59% CPU, 126 MiB heap (CI)](benchmark-badges/file-target-resources.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
+[![file JFR: 1.09 GiB/s alloc, 20.0 ms GC (CI)](benchmark-badges/file-target-jfr.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
 <!-- benchmark-target-diagnostics:end -->
 
 <!-- benchmark-capacity-details:start -->
-Latest source: **CI**, revision `242e2ce3c6916226506684aad2048d8e8854d62e`. [Benchmark run/report](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033).
+Latest source: **CI**, revision `ef5eb026cf7813a3ef6bc94b797d0977e6e861f1`. [Benchmark run/report](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276).
+
+Runner: AMD EPYC 9V45 96-Core Processor; 4.0 enforced CPU cores; 128 MiB worker heap; filesystem/media /dev/nvme0n1p1 ext4 (non-rotational).
+
+Runner: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz; 4.0 enforced CPU cores; 128 MiB worker heap; filesystem/media /dev/sda1 ext4 (rotational).
 
 Runner: AMD EPYC 7763 64-Core Processor; 4.0 enforced CPU cores; 128 MiB worker heap; filesystem/media /dev/sda1 ext4 (rotational).
 
-Runner: Intel(R) Xeon(R) 6975P-C; 4.0 enforced CPU cores; 128 MiB worker heap; filesystem/media /dev/mapper/cow-root ext4 (non-rotational).
-
-Runner: AMD EPYC 9V74 80-Core Processor; 4.0 enforced CPU cores; 128 MiB worker heap; filesystem/media /dev/nvme0n1p1 ext4 (non-rotational).
-
-Runner: Intel(R) Xeon(R) 6975P-C; 4.0 enforced CPU cores; 256 MiB worker heap; filesystem/media /dev/mapper/cow-root ext4 (non-rotational).
+Runner: AMD EPYC 7763 64-Core Processor; 4.0 enforced CPU cores; 256 MiB worker heap; filesystem/media /dev/sda1 ext4 (rotational).
 
 Runner: AMD EPYC 9V74 80-Core Processor; 4.0 enforced CPU cores; 256 MiB worker heap; filesystem/media /dev/nvme0n1p1 ext4 (non-rotational).
 
-Runner: INTEL(R) XEON(R) PLATINUM 8573C; 4.0 enforced CPU cores; 256 MiB worker heap; filesystem/media /dev/nvme0n1p1 ext4 (non-rotational).
+Runner: AMD EPYC 9V45 96-Core Processor; 4.0 enforced CPU cores; 256 MiB worker heap; filesystem/media /dev/nvme0n1p1 ext4 (non-rotational).
 
 # Node-target measurements
 
@@ -279,102 +279,100 @@ Writes count unique records; each record needs one delivery in this workload. Wr
 
 | Mode | Reference writes/s | Median actual writes/s | Write target achieved | Worst target p99 ms | Peak heap MiB | Peak average CPU % | Qualified |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| IN_MEMORY | 500,000 | 499,994 | 100.0% | 0.542 | 256 | 47.1822 | True |
-| FILE | 250,000 | 149,419 | 59.8% | 13824.426 | 124 | 59.7458 | False |
+| IN_MEMORY | 500,000 | 499,994 | 100.0% | 1908.408 | 254 | 76.4064 | False |
+| FILE | 250,000 | 249,993 | 100.0% | 5955.912 | 126 | 59.1386 | False |
 
 **Fixed-target traffic**
 
 | Mode | Repeat | Requested writes/s | Actual writes/s | Unique deliveries/s | Write target achieved | Delivery coverage |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FILE | 1 | 125,000 | 124,996 | 125,030 | 100.0% | 100.0% |
-| FILE | 1 | 200,000 | 199,987 | 200,004 | 100.0% | 100.0% |
-| FILE | 1 | 250,000 | 249,984 | 263,868 | 100.0% | 105.6% |
-| FILE | 2 | 125,000 | 124,996 | 125,013 | 100.0% | 100.0% |
-| FILE | 2 | 200,000 | 152,132 | 152,149 | 76.1% | 100.0% |
-| FILE | 2 | 250,000 | 149,419 | 149,436 | 59.8% | 100.0% |
-| FILE | 3 | 125,000 | 124,996 | 125,013 | 100.0% | 100.0% |
-| FILE | 3 | 200,000 | 147,072 | 147,106 | 73.5% | 100.0% |
-| FILE | 3 | 250,000 | 133,581 | 137,463 | 53.4% | 102.9% |
-| IN_MEMORY | 1 | 250,000 | 249,993 | 250,001 | 100.0% | 100.0% |
-| IN_MEMORY | 1 | 400,000 | 400,000 | 400,000 | 100.0% | 100.0% |
-| IN_MEMORY | 1 | 500,000 | 499,994 | 500,062 | 100.0% | 100.0% |
-| IN_MEMORY | 2 | 250,000 | 249,993 | 250,018 | 100.0% | 100.0% |
-| IN_MEMORY | 2 | 400,000 | 400,000 | 400,051 | 100.0% | 100.0% |
-| IN_MEMORY | 2 | 500,000 | 499,994 | 500,164 | 100.0% | 100.0% |
-| IN_MEMORY | 3 | 250,000 | 249,993 | 250,035 | 100.0% | 100.0% |
-| IN_MEMORY | 3 | 400,000 | 400,000 | 400,060 | 100.0% | 100.0% |
-| IN_MEMORY | 3 | 500,000 | 499,994 | 500,113 | 100.0% | 100.0% |
+| FILE | 1 | 125,000 | 124,996 | 125,022 | 100.0% | 100.0% |
+| FILE | 1 | 200,000 | 166,221 | 165,769 | 83.1% | 99.7% |
+| FILE | 1 | 250,000 | 199,868 | 188,706 | 79.9% | 94.4% |
+| FILE | 2 | 125,000 | 124,996 | 125,022 | 100.0% | 100.0% |
+| FILE | 2 | 200,000 | 199,987 | 200,013 | 100.0% | 100.0% |
+| FILE | 2 | 250,000 | 249,993 | 250,027 | 100.0% | 100.0% |
+| FILE | 3 | 125,000 | 124,996 | 125,030 | 100.0% | 100.0% |
+| FILE | 3 | 200,000 | 199,987 | 200,030 | 100.0% | 100.0% |
+| FILE | 3 | 250,000 | 249,993 | 266,590 | 100.0% | 106.6% |
+| IN_MEMORY | 1 | 250,000 | 249,993 | 250,052 | 100.0% | 100.0% |
+| IN_MEMORY | 1 | 400,000 | 400,000 | 400,102 | 100.0% | 100.0% |
+| IN_MEMORY | 1 | 500,000 | 468,036 | 468,036 | 93.6% | 100.0% |
+| IN_MEMORY | 2 | 250,000 | 249,993 | 250,001 | 100.0% | 100.0% |
+| IN_MEMORY | 2 | 400,000 | 400,000 | 400,077 | 100.0% | 100.0% |
+| IN_MEMORY | 2 | 500,000 | 499,994 | 500,045 | 100.0% | 100.0% |
+| IN_MEMORY | 3 | 250,000 | 249,993 | 250,001 | 100.0% | 100.0% |
+| IN_MEMORY | 3 | 400,000 | 400,000 | 400,085 | 100.0% | 100.0% |
+| IN_MEMORY | 3 | 500,000 | 499,994 | 500,105 | 100.0% | 100.0% |
 
 **Fixed-target latency and resource checks**
 
 | Mode | Repeat | Load | p99 ms | CPU % | Heap slope MiB/s | Qualified window |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| FILE | 1 | 50% | 143.131 | 48.5728 | 0.097 | False |
-| FILE | 1 | 80% | 5.677 | 55.3984 | -0.003 | True |
-| FILE | 1 | 100% | 34.210 | 59.7458 | 0.107 | True |
-| FILE | 2 | 50% | 1.782 | 35.8904 | -0.015 | True |
-| FILE | 2 | 80% | 7117.734 | 29.2161 | 0.222 | False |
-| FILE | 2 | 100% | 12255.756 | 29.1075 | 0.199 | False |
-| FILE | 3 | 50% | 244.974 | 37.8232 | 0.157 | False |
-| FILE | 3 | 80% | 7738.491 | 29.1239 | 0.165 | False |
-| FILE | 3 | 100% | 13824.426 | 22.8833 | 0.022 | False |
-| IN_MEMORY | 1 | 50% | 0.332 | 30.1911 | 0.082 | True |
-| IN_MEMORY | 1 | 80% | 0.349 | 39.1821 | 0.289 | True |
-| IN_MEMORY | 1 | 100% | 0.402 | 44.3658 | 0.419 | True |
-| IN_MEMORY | 2 | 50% | 0.375 | 33.3157 | 0.525 | True |
-| IN_MEMORY | 2 | 80% | 0.394 | 42.2572 | 0.313 | True |
-| IN_MEMORY | 2 | 100% | 0.438 | 47.1822 | 0.319 | True |
-| IN_MEMORY | 3 | 50% | 0.461 | 32.9911 | 0.084 | True |
-| IN_MEMORY | 3 | 80% | 0.467 | 39.4907 | 0.131 | True |
-| IN_MEMORY | 3 | 100% | 0.542 | 44.7412 | 0.372 | True |
+| FILE | 1 | 50% | 490.734 | 27.5662 | -0.072 | False |
+| FILE | 1 | 80% | 5725.225 | 19.3657 | 0.196 | False |
+| FILE | 1 | 100% | 5955.912 | 22.7079 | -0.031 | False |
+| FILE | 2 | 50% | 2.281 | 42.1822 | -0.010 | True |
+| FILE | 2 | 80% | 3.353 | 50.2999 | 0.106 | True |
+| FILE | 2 | 100% | 3.963 | 55.3739 | 0.089 | True |
+| FILE | 3 | 50% | 2.982 | 49.7731 | 0.003 | True |
+| FILE | 3 | 80% | 3.946 | 55.5393 | -0.070 | True |
+| FILE | 3 | 100% | 10.609 | 59.1386 | 0.169 | True |
+| IN_MEMORY | 1 | 50% | 0.531 | 40.9655 | 0.006 | True |
+| IN_MEMORY | 1 | 80% | 0.754 | 51.5989 | 0.263 | True |
+| IN_MEMORY | 1 | 100% | 1908.408 | 76.4064 | 0.377 | False |
+| IN_MEMORY | 2 | 50% | 0.359 | 33.3500 | 0.205 | True |
+| IN_MEMORY | 2 | 80% | 0.410 | 42.2080 | 0.190 | True |
+| IN_MEMORY | 2 | 100% | 0.441 | 46.8486 | 0.000 | True |
+| IN_MEMORY | 3 | 50% | 0.485 | 28.5074 | 0.282 | True |
+| IN_MEMORY | 3 | 80% | 0.355 | 35.6321 | 0.201 | True |
+| IN_MEMORY | 3 | 100% | 0.403 | 40.2900 | 0.193 | True |
 
 Qualification failures (completed measurements are retained):
 
 | Mode | Repeat | Load | Measured limit failures |
 | --- | ---: | ---: | --- |
-| FILE | 1 | 50% | p99 143.131 ms outside [0,10) ms |
-| FILE | 2 | 80% | throughput 152,132/s <95% of offered 200,000/s; p99 7117.734 ms outside [0,100) ms |
-| FILE | 2 | 100% | throughput 149,419/s <95% of offered 250,000/s; p99 12255.756 ms outside [0,100) ms |
-| FILE | 3 | 50% | p99 244.974 ms outside [0,10) ms |
-| FILE | 3 | 80% | throughput 147,072/s <95% of offered 200,000/s; p99 7738.491 ms outside [0,100) ms |
-| FILE | 3 | 100% | throughput 133,581/s <95% of offered 250,000/s; p99 13824.426 ms outside [0,100) ms |
+| FILE | 1 | 50% | p99 490.734 ms outside [0,10) ms |
+| FILE | 1 | 80% | throughput 166,221/s <95% of offered 200,000/s; p99 5725.225 ms outside [0,100) ms |
+| FILE | 1 | 100% | consumption 94.4% <95%; throughput 199,868/s <95% of offered 250,000/s; p99 5955.912 ms outside [0,100) ms |
+| IN_MEMORY | 1 | 100% | throughput 468,036/s <95% of offered 500,000/s; p99 1908.408 ms outside [0,50) ms |
 
 Latency components (scheduled completion includes offered-load scheduling delay):
 
 | Mode | Repeat | Load | Produce p99 ms | Fetch p99 ms | Ack p99 ms | Scheduled p99 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FILE | 1 | 50% | 4.391 | 0.616 | 3.273 | 143.131 |
-| FILE | 1 | 80% | 4.086 | 0.774 | 3.176 | 5.677 |
-| FILE | 1 | 100% | 4.350 | 1.282 | 3.713 | 34.210 |
-| FILE | 2 | 50% | 1.666 | 0.379 | 0.936 | 1.782 |
-| FILE | 2 | 80% | 4.637 | 0.626 | 3.015 | 7117.734 |
-| FILE | 2 | 100% | 5.648 | 0.619 | 3.308 | 12255.756 |
-| FILE | 3 | 50% | 6.025 | 0.434 | 4.588 | 244.974 |
-| FILE | 3 | 80% | 6.865 | 0.685 | 5.734 | 7738.491 |
-| FILE | 3 | 100% | 23.527 | 0.892 | 17.613 | 13824.426 |
-| IN_MEMORY | 1 | 50% | 0.254 | 0.257 | 0.111 | 0.332 |
-| IN_MEMORY | 1 | 80% | 0.258 | 0.274 | 0.113 | 0.349 |
-| IN_MEMORY | 1 | 100% | 0.283 | 0.295 | 0.153 | 0.402 |
-| IN_MEMORY | 2 | 50% | 0.295 | 0.202 | 0.113 | 0.375 |
-| IN_MEMORY | 2 | 80% | 0.285 | 0.216 | 0.123 | 0.394 |
-| IN_MEMORY | 2 | 100% | 0.305 | 0.250 | 0.173 | 0.438 |
-| IN_MEMORY | 3 | 50% | 0.364 | 0.296 | 0.142 | 0.461 |
-| IN_MEMORY | 3 | 80% | 0.325 | 0.273 | 0.141 | 0.467 |
-| IN_MEMORY | 3 | 100% | 0.341 | 0.316 | 0.176 | 0.542 |
+| FILE | 1 | 50% | 17.285 | 0.340 | 8.143 | 490.734 |
+| FILE | 1 | 80% | 8.708 | 0.689 | 8.323 | 5725.225 |
+| FILE | 1 | 100% | 8.081 | 0.952 | 7.864 | 5955.912 |
+| FILE | 2 | 50% | 2.111 | 0.528 | 1.368 | 2.281 |
+| FILE | 2 | 80% | 2.251 | 0.656 | 1.665 | 3.353 |
+| FILE | 2 | 100% | 2.382 | 0.769 | 1.932 | 3.963 |
+| FILE | 3 | 50% | 2.767 | 0.591 | 1.919 | 2.982 |
+| FILE | 3 | 80% | 3.011 | 0.717 | 2.261 | 3.946 |
+| FILE | 3 | 100% | 3.432 | 1.080 | 2.916 | 10.609 |
+| IN_MEMORY | 1 | 50% | 0.405 | 0.299 | 0.168 | 0.531 |
+| IN_MEMORY | 1 | 80% | 0.452 | 0.394 | 0.265 | 0.754 |
+| IN_MEMORY | 1 | 100% | 2.072 | 1.032 | 0.795 | 1908.408 |
+| IN_MEMORY | 2 | 50% | 0.285 | 0.208 | 0.113 | 0.359 |
+| IN_MEMORY | 2 | 80% | 0.302 | 0.219 | 0.135 | 0.410 |
+| IN_MEMORY | 2 | 100% | 0.301 | 0.248 | 0.170 | 0.441 |
+| IN_MEMORY | 3 | 50% | 0.343 | 0.186 | 0.207 | 0.485 |
+| IN_MEMORY | 3 | 80% | 0.243 | 0.192 | 0.125 | 0.355 |
+| IN_MEMORY | 3 | 100% | 0.275 | 0.225 | 0.155 | 0.403 |
 
 File-force waits from measured JFR stages:
 
 | Mode | Repeat | Stage | Calls | Total wait ms | p99 wait ms | Max wait ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FILE | 1 | 1 | 24103 | 16619.895678 | 3.117055 | 163.048248 |
-| FILE | 1 | 2 | 39157 | 25406.053628 | 2.772991 | 10.628260 |
-| FILE | 1 | 3 | 53582 | 35203.127046 | 2.871295 | 12.058904 |
-| FILE | 2 | 1 | 22486 | 8653.169779 | 0.847359 | 4.482723 |
-| FILE | 2 | 2 | 28997 | 64106.293716 | 3.926015 | 15.034912 |
-| FILE | 2 | 3 | 29325 | 64499.014498 | 4.755455 | 14.917874 |
-| FILE | 3 | 1 | 23810 | 31218.383887 | 5.300223 | 143.927593 |
-| FILE | 3 | 2 | 29921 | 66038.862767 | 5.705727 | 225.318744 |
-| FILE | 3 | 3 | 26984 | 65966.050007 | 13.729791 | 564.609701 |
+| FILE | 1 | 1 | 22874 | 31668.608594 | 15.065087 | 149.331166 |
+| FILE | 1 | 2 | 30777 | 71591.566070 | 8.183807 | 57.493760 |
+| FILE | 1 | 3 | 35546 | 65945.889339 | 7.598079 | 21.094721 |
+| FILE | 2 | 1 | 23161 | 10660.208982 | 1.029119 | 6.558128 |
+| FILE | 2 | 2 | 37295 | 16647.487360 | 1.037311 | 4.433335 |
+| FILE | 2 | 3 | 47327 | 21980.797357 | 1.047039 | 8.731461 |
+| FILE | 3 | 1 | 23783 | 14205.898125 | 1.660927 | 5.239349 |
+| FILE | 3 | 2 | 38753 | 23010.545066 | 1.636351 | 4.817619 |
+| FILE | 3 | 3 | 52633 | 32369.488223 | 1.844223 | 13.219896 |
 | IN_MEMORY | 1 | 1 | 0 | 0.000000 | 0.000000 | 0.000000 |
 | IN_MEMORY | 1 | 2 | 0 | 0.000000 | 0.000000 | 0.000000 |
 | IN_MEMORY | 1 | 3 | 0 | 0.000000 | 0.000000 | 0.000000 |
@@ -397,13 +395,13 @@ Each CI run also doubles producer/consumer concurrency until a runtime limit und
 Compare completed deliveries with the full delivery demand (unique writes × consumers). The report shows this as delivery coverage; a high fanout rate alone does not show that consumers kept up. Fixed-target reports count unique deliveries and show write-target attainment separately. See [how to read the reports](setu-benchmark/README.md#reading-the-reports).
 
 <!-- benchmark-redline:start -->
-Source revision `242e2ce3c6916226506684aad2048d8e8854d62e`. [CI redline report and captures](https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033)
+Source revision `ef5eb026cf7813a3ef6bc94b797d0977e6e861f1`. [CI redline report and captures](https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276)
 
 Resource-enforced redline diagnostics (unqualified)
 
-Source revision `242e2ce3c6916226506684aad2048d8e8854d62e`; enforcement: systemd-cgroup-v2.
+Source revision `ef5eb026cf7813a3ef6bc94b797d0977e6e861f1`; enforcement: systemd-cgroup-v2.
 
-Host: AMD EPYC 9V45 96-Core Processor; filesystem/media: /dev/nvme0n1p1 ext4 (non-rotational). Allocation: 4 CPU cores, 14675 MiB process-tree memory; 8344 MiB worker heap, 1390 MiB direct memory; free-disk reserve 17.33 GiB.
+Host: Intel(R) Xeon(R) 6975P-C; filesystem/media: /dev/mapper/cow-root ext4 (non-rotational). Allocation: 4 CPU cores, 14569 MiB process-tree memory; 8280 MiB worker heap, 1380 MiB direct memory; free-disk reserve 17.95 GiB.
 
 Execution exit code: 0.
 
@@ -419,26 +417,27 @@ One fresh JVM per stage; warmup and measurement share that JVM. Heap, connection
 
 | Mode | Highest unique writes/s | Consumers at that rate | Delivery coverage at that rate | Why the test stopped |
 | --- | ---: | ---: | ---: | --- |
-| FILE | 179,844 | 2 | 99.9% | JVM heap exhausted (JVM_OOM) |
+| FILE | 240,696 | 256 | 1.5% | JVM heap exhausted (JVM_OOM) |
 
 **FILE: delivery progress**
 
-The last measured stage (10, 512 consumers) covered **6.1%** of its delivery demand. The test stopped at stage 11 with 1024 producers and 1024 consumers. The failing attempt can occur after the last measured window.
+The last measured stage (11, 1024 consumers) covered **n/a** of its delivery demand. The test stopped at stage 11 with 1024 producers and 1024 consumers. The failing attempt can occur after the last measured window.
 
 Each row uses equal numbers of producers and consumers. Rates are records or deliveries per second.
 
 | Stage | Consumers | Unique writes/s | Deliveries needed/s | Completed deliveries/s | Delivery coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 113,656 | 113,656 | 113,656 | 100.0% |
-| 2 | 2 | 179,844 | 359,688 | 359,279 | 99.9% |
-| 3 | 4 | 161,831 | 647,324 | 646,506 | 99.9% |
-| 4 | 8 | 170,881 | 1,367,048 | 739,807 | 54.1% |
-| 5 | 16 | 170,344 | 2,725,504 | 533,498 | 19.6% |
-| 6 | 32 | 178,018 | 5,696,576 | 545,461 | 9.6% |
-| 7 | 64 | 170,559 | 10,915,776 | 744,073 | 6.8% |
-| 8 | 128 | 168,953 | 21,625,984 | 1,027,119 | 4.7% |
-| 9 | 256 | 164,724 | 42,169,344 | 1,284,522 | 3.0% |
-| 10 | 512 | 15,092 | 7,727,104 | 473,164 | 6.1% |
+| 1 | 1 | 199,093 | 199,093 | 199,502 | 100.2% |
+| 2 | 2 | 225,558 | 451,116 | 476,451 | 105.6% |
+| 3 | 4 | 221,022 | 884,088 | 790,940 | 89.5% |
+| 4 | 8 | 224,097 | 1,792,776 | 989,049 | 55.2% |
+| 5 | 16 | 224,863 | 3,597,808 | 1,021,472 | 28.4% |
+| 6 | 32 | 228,116 | 7,299,712 | 1,126,298 | 15.4% |
+| 7 | 64 | 217,230 | 13,902,720 | 1,140,353 | 8.2% |
+| 8 | 128 | 228,552 | 29,254,656 | 1,166,389 | 4.0% |
+| 9 | 256 | 240,696 | 61,618,176 | 924,909 | 1.5% |
+| 10 | 512 | 99,462 | 50,924,544 | 503,019 | 1.0% |
+| 11 | 1024 | 0 | 0 | 0 | n/a |
 
 **FILE: timing and resources**
 
@@ -446,26 +445,27 @@ Measured means the load step finished. Partial CPU hold means only its prefix su
 
 | Stage | Measured seconds | CPU budget used | Reported heap MiB | Coarse p99 ms | Window status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 1 | 10.02 | 21.6% | 5532.0 | 268.435 | Measured |
-| 2 | 10.02 | 31.7% | 1300.0 | 134.218 | Measured |
-| 3 | 10.02 | 33.8% | 1198.0 | 268.435 | Measured |
-| 4 | 10.04 | 36.1% | 5188.0 | 268.435 | Measured |
-| 5 | 10.03 | 31.0% | 2596.0 | 536.871 | Measured |
-| 6 | 10.05 | 29.8% | 3516.0 | 1073.742 | Measured |
-| 7 | 10.13 | 32.1% | 6234.0 | 2147.484 | Measured |
-| 8 | 10.09 | 43.1% | 4426.0 | 4294.967 | Measured |
-| 9 | 10.10 | 66.9% | 8330.0 | 8589.935 | Measured |
-| 10 | 10.04 | 36.2% | 8120.0 | 17179.869 | Measured |
+| 1 | 10.02 | 36.7% | 572.0 | 134.218 | Measured |
+| 2 | 10.02 | 48.0% | 1624.0 | 67.109 | Measured |
+| 3 | 10.03 | 59.7% | 3510.0 | 134.218 | Measured |
+| 4 | 10.03 | 69.0% | 4554.0 | 268.435 | Measured |
+| 5 | 10.04 | 69.0% | 4888.0 | 536.871 | Measured |
+| 6 | 10.04 | 70.7% | 6684.0 | 1073.742 | Measured |
+| 7 | 10.05 | 70.6% | 1380.0 | 2147.484 | Measured |
+| 8 | 10.05 | 78.3% | 2822.0 | 4294.967 | Measured |
+| 9 | 10.06 | 84.8% | 4758.0 | 8589.935 | Measured |
+| 10 | 10.05 | 64.3% | 6316.0 | 17179.869 | Measured |
+| 11 | 1.01 | 95.7% | 6444.0 | 0.000 | Partial CPU hold |
 
-FILE: JDK 26.0.2.1; Linux; filesystem ext4; CPU percentages use 4 cores as 100%; 8344 MiB maximum heap.
+FILE: JDK 26.0.2.1; Linux; filesystem ext4; CPU percentages use 4 cores as 100%; 8280 MiB maximum heap.
 Admission policy: **unbounded**. Retained-log and FILE write-queue admission are disabled; request/response credits use Long.MAX_VALUE. JVM/OS bounds, protocol constraints, the disk reserve and outer watchdog still apply. Fetch payload: 4 MiB.
 
 
 Resource-enforced redline diagnostics (unqualified)
 
-Source revision `242e2ce3c6916226506684aad2048d8e8854d62e`; enforcement: systemd-cgroup-v2.
+Source revision `ef5eb026cf7813a3ef6bc94b797d0977e6e861f1`; enforcement: systemd-cgroup-v2.
 
-Host: AMD EPYC 9V74 80-Core Processor; filesystem/media: /dev/nvme0n1p1 ext4 (non-rotational). Allocation: 4 CPU cores, 14634 MiB process-tree memory; 8319 MiB worker heap, 1386 MiB direct memory; free-disk reserve 17.33 GiB.
+Host: AMD EPYC 9V45 96-Core Processor; filesystem/media: /dev/nvme0n1p1 ext4 (non-rotational). Allocation: 4 CPU cores, 14907 MiB process-tree memory; 8482 MiB worker heap, 1413 MiB direct memory; free-disk reserve 17.27 GiB.
 
 Execution exit code: 0.
 
@@ -481,18 +481,18 @@ One fresh JVM per stage; warmup and measurement share that JVM. Heap, connection
 
 | Mode | Highest unique writes/s | Consumers at that rate | Delivery coverage at that rate | Why the test stopped |
 | --- | ---: | ---: | ---: | --- |
-| IN_MEMORY | 1,466,865 | 1 | 76.6% | JVM heap exhausted (JVM_OOM) |
+| IN_MEMORY | 1,438,227 | 1 | 72.5% | JVM heap exhausted (JVM_OOM) |
 
 **IN_MEMORY: delivery progress**
 
-The last measured stage (2, 2 consumers) covered **37.4%** of its delivery demand. The test stopped at stage 3 with 4 producers and 4 consumers. The failing attempt can occur after the last measured window.
+The last measured stage (2, 2 consumers) covered **37.8%** of its delivery demand. The test stopped at stage 3 with 4 producers and 4 consumers. The failing attempt can occur after the last measured window.
 
 Each row uses equal numbers of producers and consumers. Rates are records or deliveries per second.
 
 | Stage | Consumers | Unique writes/s | Deliveries needed/s | Completed deliveries/s | Delivery coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 1,466,865 | 1,466,865 | 1,123,304 | 76.6% |
-| 2 | 2 | 718,394 | 1,436,788 | 537,060 | 37.4% |
+| 1 | 1 | 1,438,227 | 1,438,227 | 1,042,500 | 72.5% |
+| 2 | 2 | 741,936 | 1,483,872 | 561,146 | 37.8% |
 
 **IN_MEMORY: timing and resources**
 
@@ -500,10 +500,10 @@ Measured means the load step finished. Partial CPU hold means only its prefix su
 
 | Stage | Measured seconds | CPU budget used | Reported heap MiB | Coarse p99 ms | Window status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 1 | 10.04 | 81.6% | 7224.0 | 16.777 | Measured |
-| 2 | 10.03 | 63.7% | 8320.0 | 268.435 | Measured |
+| 1 | 10.05 | 76.5% | 8482.0 | 16.777 | Measured |
+| 2 | 10.04 | 64.4% | 8450.0 | 268.435 | Measured |
 
-IN_MEMORY: JDK 26.0.2.1; Linux; filesystem ext4; CPU percentages use 4 cores as 100%; 8320 MiB maximum heap.
+IN_MEMORY: JDK 26.0.2.1; Linux; filesystem ext4; CPU percentages use 4 cores as 100%; 8482 MiB maximum heap.
 Admission policy: **unbounded**. Retained-log and FILE write-queue admission are disabled; request/response credits use Long.MAX_VALUE. JVM/OS bounds, protocol constraints, the disk reserve and outer watchdog still apply. Fetch payload: 4 MiB.
 
 <!-- benchmark-redline:end -->

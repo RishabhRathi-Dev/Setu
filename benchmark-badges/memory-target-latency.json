@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "label": "memory p99",
-  "message": "0.54 ms at target (CI)",
-  "color": "green",
+  "message": "1908.41 ms at target (CI)",
+  "color": "orange",
   "sourceScope": "CI",
-  "sourceRevision": "242e2ce3c6916226506684aad2048d8e8854d62e",
-  "sourceUrl": "https://github.com/RishabhRathi-Dev/Setu/actions/runs/45475743033"
+  "sourceRevision": "ef5eb026cf7813a3ef6bc94b797d0977e6e861f1",
+  "sourceUrl": "https://github.com/RishabhRathi-Dev/Setu/actions/runs/49003861276"
 }
