@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title description">
+    <title id="title">Partition ordering and the next acknowledged offset</title>
+    <desc id="description">Conceptual illustration, not a runtime capture. A topic has two independent partition logs, each with offsets zero through three. In partition zero, a consumer has fetched and processed records zero and one, so it acknowledges next offset two. Partition one's offsets and consumer progress are independent. In memory mode, join before producing records that a member needs.</desc>
+    <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M 0 0 L 7 4 L 0 8 Z" fill="#a8b8cc"/>
+        </marker>
+        <marker id="ack-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M 0 0 L 7 4 L 0 8 Z" fill="#f3bf68"/>
+        </marker>
+    </defs>
+    <rect width="1200" height="560" rx="24" fill="#0b1220"/>
+    <g font-family="Segoe UI, Arial, sans-serif">
+        <text x="52" y="61" fill="#edf4fc" font-size="32" font-weight="700">Ordered within each partition</text>
+        <text x="52" y="96" fill="#a8b8cc" font-size="20">One topic, two logs. Offsets and consumer progress are independent.</text>
+
+        <rect x="34" y="126" width="1132" height="186" rx="16" fill="#111e30"/>
+        <text x="58" y="181" fill="#edf4fc" font-size="21" font-weight="600">Partition 0</text>
+        <text x="58" y="211" fill="#a8b8cc" font-size="17">Consumer example</text>
+
+        <g fill="#12333f" stroke="#64d8e5" stroke-width="2">
+            <rect x="272" y="148" width="144" height="98" rx="12"/>
+            <rect x="438" y="148" width="144" height="98" rx="12"/>
+        </g>
+        <rect x="604" y="148" width="144" height="98" rx="12" fill="#293028" stroke="#f3bf68" stroke-width="2"/>
+        <rect x="770" y="148" width="144" height="98" rx="12" fill="#18283d" stroke="#34485f" stroke-width="2"/>
+        <g fill="#a8b8cc" font-size="15" text-anchor="middle">
+            <text x="344" y="172">OFFSET</text>
+            <text x="510" y="172">OFFSET</text>
+            <text x="676" y="172">OFFSET</text>
+            <text x="842" y="172">OFFSET</text>
+        </g>
+        <g fill="#edf4fc" font-size="32" font-weight="600" text-anchor="middle">
+            <text x="344" y="210">0</text>
+            <text x="510" y="210">1</text>
+            <text x="676" y="210">2</text>
+            <text x="842" y="210">3</text>
+        </g>
+        <g font-size="15" text-anchor="middle">
+            <text x="344" y="232" fill="#64d8e5">processed</text>
+            <text x="510" y="232" fill="#64d8e5">processed</text>
+            <text x="676" y="232" fill="#f3bf68">next to read</text>
+            <text x="842" y="232" fill="#a8b8cc">unprocessed</text>
+        </g>
+        <path d="M 928 196 H 1116" fill="none" stroke="#a8b8cc" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="1022" y="226" fill="#a8b8cc" font-size="16" text-anchor="middle">append direction</text>
+        <path d="M 284 257 V 268 H 570 V 257" fill="none" stroke="#64d8e5" stroke-width="2"/>
+        <text x="427" y="295" fill="#64d8e5" font-size="18" text-anchor="middle">Fetched and processed: 0, 1</text>
+        <path d="M 676 275 V 253" fill="none" stroke="#f3bf68" stroke-width="2" marker-end="url(#ack-arrow)"/>
+        <text x="708" y="295" fill="#f3bf68" font-size="20" font-weight="600">Acknowledge next offset: 2</text>
+
+        <rect x="34" y="326" width="1132" height="118" rx="16" fill="#111e30"/>
+        <text x="58" y="377" fill="#edf4fc" font-size="21" font-weight="600">Partition 1</text>
+        <text x="58" y="407" fill="#a8b8cc" font-size="17">Separate sequence</text>
+        <g fill="#18283d" stroke="#34485f" stroke-width="2">
+            <rect x="272" y="343" width="144" height="84" rx="12"/>
+            <rect x="438" y="343" width="144" height="84" rx="12"/>
+            <rect x="604" y="343" width="144" height="84" rx="12"/>
+            <rect x="770" y="343" width="144" height="84" rx="12"/>
+        </g>
+        <g fill="#a8b8cc" font-size="15" text-anchor="middle">
+            <text x="344" y="370">OFFSET</text>
+            <text x="510" y="370">OFFSET</text>
+            <text x="676" y="370">OFFSET</text>
+            <text x="842" y="370">OFFSET</text>
+        </g>
+        <g fill="#edf4fc" font-size="32" font-weight="600" text-anchor="middle">
+            <text x="344" y="408">0</text>
+            <text x="510" y="408">1</text>
+            <text x="676" y="408">2</text>
+            <text x="842" y="408">3</text>
+        </g>
+        <path d="M 928 382 H 1116" fill="none" stroke="#a8b8cc" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="1022" y="412" fill="#a8b8cc" font-size="16" text-anchor="middle">append direction</text>
+
+        <circle cx="59" cy="482" r="5" fill="#64d8e5"/>
+        <text x="76" y="489" fill="#edf4fc" font-size="20">IN_MEMORY: join before producing the records your member needs.</text>
+        <text x="52" y="531" fill="#a8b8cc" font-size="15">SETU / CONCEPTUAL ILLUSTRATION</text>
+        <text x="1148" y="531" fill="#a8b8cc" font-size="15" text-anchor="end">No global ordering across partitions</text>
+    </g>
+</svg>

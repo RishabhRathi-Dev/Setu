@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title description">
+<title id="title">Recorded recovery demo output</title>
+<desc id="description">Excerpt from a real recovery demo run on 15 December 2026 at source revision ef5eb026cf78 with Temurin JDK 26.0.2.1 on Windows 11. The intentional lost reply produces an EOFException. The retry returns offset zero without another append. After forced broker termination and checkpoint recovery, output count is one and committed input offset is one. This is functional evidence, not a performance result.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+<path d="M 0 0 L 7 4 L 0 8 Z" fill="#64d8e5"/>
+</marker>
+</defs>
+<rect width="1200" height="650" rx="24" fill="#0b1220"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="52" y="35" fill="#64d8e5" font-size="16" font-weight="600" >SETU / FAILURE + RECOVERY</text>
+<text x="52" y="85" fill="#edf4fc" font-size="38" font-weight="700" >A lost reply. One durable result.</text>
+<text x="52" y="125" fill="#a8b8cc" font-size="22" font-weight="400" >Recorded output · excerpt from the real TCP + FILE recovery demo</text>
+<rect x="36" y="153" width="1128" height="365" rx="16" fill="#111e30" stroke="#34485f" stroke-width="2"/>
+<rect x="38" y="155" width="1124" height="47" rx="14" fill="#18283d" stroke="none" stroke-width="2"/>
+<text x="62" y="185" fill="#edf4fc" font-size="21" font-weight="400" font-family="Consolas, monospace">python examples/recovery-demo/run.py</text>
+<text x="62" y="240" fill="#f3bf68" font-size="20" font-weight="400" font-family="Consolas, monospace">java.io.EOFException: Broker closed the connection before replying</text>
+<text x="62" y="284" fill="#64d8e5" font-size="20" font-weight="400" font-family="Consolas, monospace">PASS: successful transaction reply lost; retry returned offset 0</text>
+<text x="62" y="311" fill="#64d8e5" font-size="20" font-weight="400" font-family="Consolas, monospace">without another append.</text>
+<text x="62" y="355" fill="#64d8e5" font-size="20" font-weight="400" font-family="Consolas, monospace">PASS: forcibly terminated broker recovered checkpoint;</text>
+<text x="62" y="382" fill="#64d8e5" font-size="20" font-weight="400" font-family="Consolas, monospace">output count=1, committed input offset=1.</text>
+<text x="62" y="432" fill="#edf4fc" font-size="25" font-weight="700" font-family="Consolas, monospace">DEMO PASSED</text>
+<text x="62" y="467" fill="#a8b8cc" font-size="20" font-weight="400" font-family="Consolas, monospace">(single-node broker transaction;</text>
+<text x="62" y="494" fill="#a8b8cc" font-size="20" font-weight="400" font-family="Consolas, monospace">external effects are a separate boundary)</text>
+<text x="52" y="554" fill="#a8b8cc" font-size="21" font-weight="400" >The EOFException is intentional: the proxy discards a successful reply.</text>
+<text x="52" y="588" fill="#a8b8cc" font-size="20" font-weight="400" >2026-12-15 · ef5eb026cf78 · Temurin JDK 26.0.2.1 · Windows 11</text>
+<text x="52" y="624" fill="#a8b8cc" font-size="18" font-weight="400" >Functional evidence · selected lines, wrapped for readability · not a benchmark</text>
+</g>
+</svg>

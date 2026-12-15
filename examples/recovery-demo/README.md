@@ -12,6 +12,10 @@ The same command works on Windows and Linux/macOS (use `python3` if appropriate)
 
 ## What happens
 
+![Recovery walkthrough from one fetched input through lost reply, identified retry, forced restart and recovered output and progress](../../docs/media/recovery-demo.gif)
+
+*Illustrated sequence, with condensed timing, based on the recorded run below. The GIF plays once; the numbered steps and static output carry the same information.*
+
 1. Create `orders` and `enriched`, join a managed consumer, and produce one order.
 2. Fetch the input with its assignment generation.
 3. Submit a consume/produce transaction through a one-request proxy. The broker commits, but the proxy discards its successful reply.
@@ -22,6 +26,39 @@ The same command works on Windows and Linux/macOS (use `python3` if appropriate)
 Expected output includes `DEMO PASSED`. Any failed invariant exits nonzero. Inspect `broker.log`, `metrics.txt`, `environment.json` and `result.txt` in the printed evidence directory. The short-lived broker exposes `/ready` and `/metrics` on an ephemeral loopback port recorded in `operations`. Metrics are also saved before termination.
 
 The intentional lost reply logs an `EOFException` before the successful retry; that is expected failure-injection evidence. The final assertions determine whether the demo passed.
+
+### Recorded run
+
+![Recorded recovery-demo output: expected EOFException, successful retry without another append, recovered output count one and committed input offset one, then DEMO PASSED](../../docs/media/recovery-demo.png)
+
+This card typesets an excerpt from a real run on 2026-12-15 with Temurin 26.0.2.1+1 on Windows 11, at source `ef5eb026cf7813a3ef6bc94b797d0977e6e861f1`. It is a functional check, not a performance measurement or a live terminal screenshot. [Capture provenance, plain-text output and editable media](../../docs/media/README.md#recorded-demo) explain how to refresh it.
+
+<details>
+<summary>Recovery sequence as Mermaid</summary>
+
+```mermaid
+sequenceDiagram
+    participant C as Demo client
+    participant P as Reply-dropping proxy
+    participant B as FILE broker
+    participant D as Local durable state
+    C->>B: Fetch orders / partition 0 / offset 0
+    C->>P: TRANSACT with producer identity and sequence
+    P->>B: Forward transaction
+    B->>D: Commit enriched output + input next offset 1
+    B-->>P: Success at output offset 0
+    P--xC: Discard reply and close connection
+    C->>B: Retry same identified transaction
+    B-->>C: Cached result at offset 0, no extra append
+    C->>B: Request checkpoint via demo-only local signal
+    B->>D: Publish checkpoint
+    Note over C,B: Demo forcibly terminates and restarts broker
+    D-->>B: Recover checkpoint and committed state
+    C->>B: Retry transaction and verify
+    B-->>C: One output, committed input next offset 1
+```
+
+</details>
 
 The transaction couples one broker output partition and one input offset. It does not make an HTTP call or database effect atomic. For database effects, the separate [PostgreSQL outbox/inbox guide](../../docs/postgres-outbox.md) and its CI-backed integration suite demonstrate application rollback, publication redelivery, and atomic inbox/business SQL.
 

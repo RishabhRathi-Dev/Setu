@@ -4,6 +4,8 @@ Setu is a single-process broker. A topic contains numbered partition logs; each 
 
 This guide describes the implementation in the repository. [Core](../setu-core/README.md), [storage](../setu-storage/README.md), and [server](../setu-server/README.md) document the underlying contracts.
 
+![Setu request path from Java clients through transport and broker partitions to FILE or IN_MEMORY storage, within a single broker process](media/architecture.svg)
+
 ## Module dependencies
 
 Arrows show production Maven dependencies. Test-only dependencies and third-party libraries are omitted.
@@ -93,6 +95,8 @@ Success follows the local OS force boundary for all touched payload, native inde
 On restart, Setu discovers topics and partitions, validates committed documents and dense offsets, and rebuilds its sparse index. Incomplete native documents do not consume recovered offsets. Malformed committed data fails startup. Append failure poisons subsequent operations until reopen. A failed or lost reply can follow a successful write, so retries can duplicate records.
 
 ## Consumer lifecycle
+
+![Offsets are ordered independently in each partition; processing records zero and one advances acknowledgement to next offset two](media/partition-offsets.svg)
 
 Explicit membership records per-member progress. Opt-in FILE managed groups assign partitions, rebalance on join/leave/expiry and reject stale generation/ownership on fetch and commit. File brokers force membership changes and acknowledgements into `@consumer-state/` and recover them on restart. Explicit members query `FETCH_OFFSET`; managed members query `GROUP_ASSIGNMENT`. Leave and expiry remove explicit member progress but preserve managed group offsets. Memory metadata remains volatile. See [managed groups and transactions](transactions.md).
 

@@ -7,6 +7,7 @@ Start with the [project README](../README.md) for a runnable quickstart and supp
 | Goal | Reading path |
 | --- | --- |
 | Try Setu locally | [Quickstart](../README.md#quick-start) → [runnable examples](../examples/README.md) |
+| See how Setu works | [Visual tour and demo media](media/README.md) → [architecture](architecture.md) |
 | Add the Java client | [Maven dependency and client API](../setu-client/README.md) → [consumer semantics](../setu-core/README.md#broker-semantics) |
 | Submit concurrent requests | [Client selection and sizing](../setu-client/README.md#choosing-a-client) → [bounded async example](../examples/SetuAsyncProducer.java) → [client comparison](../setu-benchmark/README.md#client-concurrency-comparison) |
 | Check transaction suitability | [Supported input/output scope](transactions.md#transaction-scope) → [atomic consume and produce](transactions.md#atomic-consume-and-produce) |
@@ -46,6 +47,6 @@ Start with the [project README](../README.md) for a runnable quickstart and supp
 | Integration tests | [Functional socket and mTLS coverage](../setu-integration-tests/README.md) |
 | Benchmarks | [Profiles, qualification criteria, and JFR interpretation](../setu-benchmark/README.md) |
 
-Mermaid diagrams are stored as text alongside the explanations and render directly on GitHub. Local benchmark output belongs under ignored `logs/`, rather than in documentation. Published measurements must identify their source revision and qualification status.
+The [visual tour](media/README.md) includes architecture and partition illustrations, an animated recovery walkthrough, a recorded-output card, and GitHub social artwork. Its editable sources and capture instructions live beside the assets. Mermaid diagrams are stored as text alongside the explanations and render directly on GitHub. Local benchmark output belongs under ignored `logs/`, rather than in documentation. Published measurements must identify their source revision and qualification status.
 
 The source of truth for standalone properties is [SetuServerMain.java](../setu-server/src/main/java/io/setu/server/SetuServerMain.java); for wire field order it is [ProtocolCodec.java](../setu-core/src/main/java/io/setu/core/protocol/ProtocolCodec.java). If a guide differs from the implementation, include the affected revision when [reporting the discrepancy](../SUPPORT.md).

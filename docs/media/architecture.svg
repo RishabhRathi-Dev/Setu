@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Setu: from Java clients to partitioned logs</title>
+  <desc id="desc">Java clients send binary TCP requests to one broker process. Transport admits frames, the broker owns topics and consumer progress, and each partition uses FILE or IN_MEMORY storage. FILE uses Chronicle Queue and forces touched files before default DURABLE success. IN_MEMORY is bounded and volatile. Embedded mTLS, exact ACLs and quotas are optional; the standalone launcher and selector are plaintext. There is no replication or failover.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#64d8e5"/></marker>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#172237" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="#0b1220"/>
+  <rect width="1200" height="720" rx="24" fill="url(#grid)" opacity=".4"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="48" y="55" fill="#64d8e5" font-size="16" font-weight="700" letter-spacing="3">SETU / ARCHITECTURE</text>
+    <text x="48" y="103" fill="#edf4fc" font-size="38" font-weight="700">One broker. Partitioned logs.</text>
+    <text x="48" y="140" fill="#a8b8cc" font-size="21">Follow a request from your application to its storage boundary.</text>
+
+    <rect x="316" y="180" width="836" height="430" rx="20" fill="#101d30" stroke="#30445f"/>
+    <text x="340" y="215" fill="#a8b8cc" font-size="16" letter-spacing="2">SINGLE BROKER PROCESS</text>
+
+    <rect x="48" y="276" width="224" height="188" rx="16" fill="#17263a" stroke="#476079"/>
+    <text x="72" y="313" fill="#edf4fc" font-size="24" font-weight="700">Java clients</text>
+    <text x="72" y="350" fill="#64d8e5" font-size="20">SetuClient</text>
+    <text x="72" y="380" fill="#64d8e5" font-size="20">AsyncSetuClient</text>
+    <text x="72" y="425" fill="#a8b8cc" font-size="17">Produce · Fetch · Ack</text>
+    <path d="M273 370H338" fill="none" stroke="#64d8e5" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="281" y="353" fill="#a8b8cc" font-size="14">TCP</text>
+
+    <rect x="342" y="276" width="206" height="188" rx="16" fill="#17263a" stroke="#476079"/>
+    <text x="362" y="313" fill="#edf4fc" font-size="24" font-weight="700">Transport</text>
+    <text x="362" y="350" fill="#a8b8cc" font-size="19">Blocking / selector</text>
+    <text x="362" y="383" fill="#a8b8cc" font-size="19">Frame admission</text>
+    <text x="362" y="416" fill="#a8b8cc" font-size="19">Protocol + dispatch</text>
+    <path d="M550 370H590" fill="none" stroke="#64d8e5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="594" y="276" width="212" height="188" rx="16" fill="#14303c" stroke="#64d8e5"/>
+    <text x="616" y="313" fill="#edf4fc" font-size="24" font-weight="700">DefaultBroker</text>
+    <text x="616" y="350" fill="#a8b8cc" font-size="19">Topics + partitions</text>
+    <text x="616" y="383" fill="#a8b8cc" font-size="19">Consumer progress</text>
+    <g fill="#64d8e5"><rect x="616" y="410" width="44" height="25" rx="4"/><rect x="670" y="410" width="44" height="25" rx="4"/><rect x="724" y="410" width="44" height="25" rx="4"/></g>
+    <g fill="#0b1220" font-size="15" font-weight="700" text-anchor="middle"><text x="638" y="428">P0</text><text x="692" y="428">P1</text><text x="746" y="428">P2</text></g>
+    <path d="M808 370H832V310H866M832 370V472H866" fill="none" stroke="#64d8e5" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M846 310H866" fill="none" stroke="#64d8e5" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="872" y="244" width="254" height="147" rx="16" fill="#302a22" stroke="#f3bf68"/>
+    <text x="894" y="281" fill="#f3bf68" font-size="24" font-weight="700">FILE</text>
+    <text x="894" y="315" fill="#edf4fc" font-size="19">Group commit</text>
+    <text x="894" y="344" fill="#edf4fc" font-size="19">Chronicle Queue</text>
+    <text x="894" y="373" fill="#d9c5a4" font-size="17">Force → DURABLE reply</text>
+    <rect x="872" y="412" width="254" height="132" rx="16" fill="#162e35" stroke="#64d8e5"/>
+    <text x="894" y="449" fill="#64d8e5" font-size="24" font-weight="700">IN_MEMORY</text>
+    <text x="894" y="483" fill="#edf4fc" font-size="19">Immutable chunks</text>
+    <text x="894" y="516" fill="#a8b8cc" font-size="19">Bounded + volatile</text>
+
+    <rect x="342" y="496" width="464" height="81" rx="12" fill="#131e30" stroke="#476079" stroke-dasharray="5 5"/>
+    <text x="362" y="526" fill="#edf4fc" font-size="19">Embedded security: mTLS → ACLs → quotas</text>
+    <text x="362" y="555" fill="#a8b8cc" font-size="17">Authentication and policy checks before dispatch</text>
+    <path d="M445 496V467" fill="none" stroke="#7189a3" stroke-width="2" stroke-dasharray="5 5"/>
+
+    <text x="48" y="654" fill="#a8b8cc" font-size="19">Standalone + selector: plaintext. FILE durability shown for the default DURABLE mode.</text>
+    <text x="48" y="686" fill="#a8b8cc" font-size="19">Conceptual request path · No replication or automatic failover · Not a module dependency graph</text>
+  </g>
+</svg>

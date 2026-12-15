@@ -1,12 +1,14 @@
 # Setu
 
+![Setu — a single-node Java message broker with partitioned logs and durable acknowledgements](docs/media/social-preview.png)
+
 **A single-node Java message broker with partitioned logs and durable acknowledgements.**
 
 [![CI](https://github.com/RishabhRathi-Dev/Setu/actions/workflows/ci.yml/badge.svg)](https://github.com/RishabhRathi-Dev/Setu/actions/workflows/ci.yml)
 [![Java 26](https://img.shields.io/badge/Java-26-2563eb)](pom.xml)
 [![Maven Wrapper](https://img.shields.io/badge/build-Maven_Wrapper-2563eb)](.mvn/wrapper/maven-wrapper.properties)
 
-[Quick start](#quick-start) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Get help](SUPPORT.md)
+[Quick start](#quick-start) · [Visual tour](docs/media/README.md) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Get help](SUPPORT.md)
 
 Setu stores ordered records in topic partitions and exposes explicit produce, fetch, and consumer-progress operations. The default `FILE` engine uses OpenHFT Chronicle Queue; `IN_MEMORY` provides bounded, volatile storage. The implementation includes blocking and selector TCP transports, synchronous and bounded async Java clients, managed groups, identified producer retries, atomic consume-and-produce across one input and one output partition, and an embedded mTLS security pipeline.
 
@@ -23,6 +25,10 @@ Setu is under active development. It runs as one broker process, with no replica
 - **Measured behavior:** functional TCP/mTLS tests, recovery and chaos checks, and benchmark reports that retain qualification failures.
 
 The [recovery demo](examples/recovery-demo/README.md) exercises transaction retries and process-crash recovery. Run `python examples/recovery-demo/run.py` with JDK 26 and Python 3.10+. It drops a committed transaction reply, retries, checkpoints, forcibly terminates the broker, and verifies one output and the recovered input offset. Logs, metrics and environment evidence are saved in a fresh local directory.
+
+[![Five-step recovery walkthrough: fetch an order, lose a committed reply, retry without another append, restart, and verify one output with input offset one](docs/media/recovery-demo.gif)](examples/recovery-demo/README.md)
+
+*Illustrated walkthrough based on a passing functional run; timing is condensed. [Static output and capture details](docs/media/README.md#recorded-demo) are available without animation.*
 
 ## Contents
 
@@ -115,6 +121,11 @@ Deployments requiring continued service after node loss, replicated durability o
 
 ## Architecture
 
+![Java clients connect over TCP to one broker, whose partitions use durable FILE or bounded volatile IN_MEMORY storage; embedded security checks requests before dispatch](docs/media/architecture.svg)
+
+<details>
+<summary>Request path as Mermaid</summary>
+
 ```mermaid
 flowchart LR
     app[Java application] --> client["SetuClient or AsyncSetuClient"]
@@ -129,6 +140,8 @@ flowchart LR
     security["Embedded security<br/>mTLS, exact ACLs, quotas"] -.-> dispatch
 ```
 
+</details>
+
 Transport manages sockets and buffer admission; core owns protocol and broker semantics; storage maps logical offsets to physical records. The embedded secure server authenticates connections and authorizes requests before dispatch. The standalone properties launcher serves plaintext.
 
 The [architecture guide](docs/architecture.md) includes module dependencies, a durable-write sequence, consumer lifecycle, backpressure, and restart behavior. The [wire reference](setu-core/README.md#protocol) describes framing and command IDs.
@@ -136,6 +149,8 @@ The [architecture guide](docs/architecture.md) includes module dependencies, a d
 ## Messaging and storage
 
 Records are opaque byte arrays. Ordering and dense, zero-based offsets apply **within each partition**. Applications select partitions explicitly. Batch produce returns the first assigned offset; fetch returns whole records within a byte budget. Consumer acknowledgements use the next offset after the last processed record.
+
+![Two independent partition logs: after fetching and processing offsets zero and one in partition zero, acknowledge next offset two; partition one's offsets are separate](docs/media/partition-offsets.svg)
 
 | Behavior | `FILE` (default) | `IN_MEMORY` |
 | --- | --- | --- |

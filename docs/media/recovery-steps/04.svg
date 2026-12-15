@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title description">
+<title id="title">Checkpoint, stop, reopen</title>
+<desc id="description">Illustrated recovery demo step 4 of 5. The demo requests a completed checkpoint, forcibly terminates its broker process, then restarts using the same FILE data root. This is process crash recovery, not failover.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+<path d="M 0 0 L 7 4 L 0 8 Z" fill="#64d8e5"/>
+</marker>
+</defs>
+<rect width="1200" height="650" rx="24" fill="#0b1220"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="52" y="35" fill="#64d8e5" font-size="16" font-weight="600" >SETU / FAILURE + RECOVERY</text>
+<text x="52" y="85" fill="#edf4fc" font-size="38" font-weight="700" >Checkpoint, stop, reopen</text>
+<text x="52" y="126" fill="#a8b8cc" font-size="22" font-weight="400" >The demo forcibly terminates its broker process, then starts a new one.</text>
+<rect x="36" y="159" width="1128" height="352" rx="16" fill="#111e30" stroke="none" stroke-width="2"/>
+<rect x="68" y="210" width="302" height="195" rx="16" fill="#18283d" stroke="none" stroke-width="2"/>
+<text x="94" y="253" fill="#edf4fc" font-size="25" font-weight="600" >01 / Checkpoint</text>
+<text x="94" y="298" fill="#a8b8cc" font-size="21" font-weight="400" >Persist the current</text>
+<text x="94" y="330" fill="#a8b8cc" font-size="21" font-weight="400" >broker metadata</text>
+<text x="94" y="375" fill="#64d8e5" font-size="20" font-weight="600" >Wait for completion</text>
+<path d="M 384 306 L 428 306" fill="none" stroke="#64d8e5" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="449" y="210" width="302" height="195" rx="16" fill="#2a2427" stroke="none" stroke-width="2"/>
+<text x="475" y="253" fill="#edf4fc" font-size="25" font-weight="600" >02 / Terminate</text>
+<text x="475" y="298" fill="#a8b8cc" font-size="21" font-weight="400" >Force-stop this</text>
+<text x="475" y="330" fill="#a8b8cc" font-size="21" font-weight="400" >broker process</text>
+<text x="475" y="375" fill="#f3bf68" font-size="19" font-weight="600" >Process no longer running</text>
+<path d="M 765 306 L 809 306" fill="none" stroke="#64d8e5" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="830" y="210" width="302" height="195" rx="16" fill="#18283d" stroke="none" stroke-width="2"/>
+<text x="856" y="253" fill="#edf4fc" font-size="25" font-weight="600" >03 / Restart</text>
+<text x="856" y="298" fill="#a8b8cc" font-size="21" font-weight="400" >Reopen the same</text>
+<text x="856" y="330" fill="#a8b8cc" font-size="21" font-weight="400" >local FILE data</text>
+<text x="856" y="375" fill="#64d8e5" font-size="20" font-weight="600" >Recover before serving</text>
+<rect x="68" y="440" width="1064" height="49" rx="10" fill="#0e2430" stroke="none" stroke-width="2"/>
+<text x="600" y="473" fill="#64d8e5" font-size="22" font-weight="400" text-anchor="middle">Same durable data root · partition logs + metadata checkpoint</text>
+<path d="M 104 553 H 344" stroke="#64d8e5" stroke-width="3"/>
+<path d="M 352 553 H 592" stroke="#64d8e5" stroke-width="3"/>
+<path d="M 600 553 H 840" stroke="#64d8e5" stroke-width="3"/>
+<path d="M 848 553 H 1088" stroke="#34485f" stroke-width="3"/>
+<circle cx="104" cy="553" r="15" fill="#12333f" stroke="#64d8e5" stroke-width="2"/>
+<text x="104" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">1</text>
+<text x="104" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Fetch</text>
+<circle cx="352" cy="553" r="15" fill="#12333f" stroke="#64d8e5" stroke-width="2"/>
+<text x="352" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">2</text>
+<text x="352" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Commit</text>
+<circle cx="600" cy="553" r="15" fill="#12333f" stroke="#64d8e5" stroke-width="2"/>
+<text x="600" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">3</text>
+<text x="600" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Retry</text>
+<circle cx="848" cy="553" r="15" fill="#64d8e5" stroke="#64d8e5" stroke-width="2"/>
+<text x="848" y="559" fill="#0b1220" font-size="16" font-weight="600" text-anchor="middle">4</text>
+<text x="848" y="592" fill="#64d8e5" font-size="20" font-weight="600" text-anchor="middle">Restart</text>
+<circle cx="1096" cy="553" r="15" fill="#18283d" stroke="#34485f" stroke-width="2"/>
+<text x="1096" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">5</text>
+<text x="1096" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Verify</text>
+<text x="52" y="630" fill="#a8b8cc" font-size="18" font-weight="400" >Illustrated walkthrough · timing condensed · step 4 of 5</text>
+</g>
+</svg>

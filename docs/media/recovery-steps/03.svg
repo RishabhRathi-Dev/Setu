@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title description">
+<title id="title">Retry the same transaction</title>
+<desc id="description">Illustrated recovery demo step 3 of 5. The client retries the same transaction using producer enricher, epoch zero and sequence zero. The broker returns output offset zero without appending another record.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+<path d="M 0 0 L 7 4 L 0 8 Z" fill="#64d8e5"/>
+</marker>
+</defs>
+<rect width="1200" height="650" rx="24" fill="#0b1220"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="52" y="35" fill="#64d8e5" font-size="16" font-weight="600" >SETU / FAILURE + RECOVERY</text>
+<text x="52" y="85" fill="#edf4fc" font-size="38" font-weight="700" >Retry the same transaction</text>
+<text x="52" y="126" fill="#a8b8cc" font-size="22" font-weight="400" >The identified retry returns the original result without another append.</text>
+<rect x="36" y="159" width="1128" height="352" rx="16" fill="#111e30" stroke="none" stroke-width="2"/>
+<rect x="68" y="192" width="360" height="256" rx="16" fill="#18283d" stroke="none" stroke-width="2"/>
+<text x="94" y="233" fill="#edf4fc" font-size="25" font-weight="600" >Client reconnects</text>
+<text x="94" y="278" fill="#a8b8cc" font-size="22" font-weight="400" >Producer: enricher</text>
+<text x="94" y="317" fill="#a8b8cc" font-size="22" font-weight="400" >Epoch: 0</text>
+<text x="94" y="356" fill="#a8b8cc" font-size="22" font-weight="400" >Sequence: 0</text>
+<text x="94" y="420" fill="#64d8e5" font-size="21" font-weight="600" >Same transaction identity</text>
+<path d="M 448 320 L 748 320" fill="none" stroke="#64d8e5" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="598" y="286" fill="#64d8e5" font-size="22" font-weight="600" text-anchor="middle">TRANSACT retry</text>
+<rect x="776" y="192" width="356" height="256" rx="16" fill="#18283d" stroke="none" stroke-width="2"/>
+<text x="802" y="233" fill="#edf4fc" font-size="24" font-weight="600" >Latest result replayed</text>
+<text x="802" y="281" fill="#a8b8cc" font-size="21" font-weight="400" >Returned output offset</text>
+<text x="802" y="337" fill="#64d8e5" font-size="46" font-weight="600" >0</text>
+<text x="802" y="383" fill="#a8b8cc" font-size="21" font-weight="400" >enriched / partition 0</text>
+<text x="802" y="420" fill="#64d8e5" font-size="24" font-weight="600" >Still one record</text>
+<text x="600" y="486" fill="#a8b8cc" font-size="21" font-weight="400" text-anchor="middle">Ordinary uncertain writes do not have this retry guarantee.</text>
+<path d="M 104 553 H 344" stroke="#64d8e5" stroke-width="3"/>
+<path d="M 352 553 H 592" stroke="#64d8e5" stroke-width="3"/>
+<path d="M 600 553 H 840" stroke="#34485f" stroke-width="3"/>
+<path d="M 848 553 H 1088" stroke="#34485f" stroke-width="3"/>
+<circle cx="104" cy="553" r="15" fill="#12333f" stroke="#64d8e5" stroke-width="2"/>
+<text x="104" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">1</text>
+<text x="104" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Fetch</text>
+<circle cx="352" cy="553" r="15" fill="#12333f" stroke="#64d8e5" stroke-width="2"/>
+<text x="352" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">2</text>
+<text x="352" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Commit</text>
+<circle cx="600" cy="553" r="15" fill="#64d8e5" stroke="#64d8e5" stroke-width="2"/>
+<text x="600" y="559" fill="#0b1220" font-size="16" font-weight="600" text-anchor="middle">3</text>
+<text x="600" y="592" fill="#64d8e5" font-size="20" font-weight="600" text-anchor="middle">Retry</text>
+<circle cx="848" cy="553" r="15" fill="#18283d" stroke="#34485f" stroke-width="2"/>
+<text x="848" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">4</text>
+<text x="848" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Restart</text>
+<circle cx="1096" cy="553" r="15" fill="#18283d" stroke="#34485f" stroke-width="2"/>
+<text x="1096" y="559" fill="#edf4fc" font-size="16" font-weight="600" text-anchor="middle">5</text>
+<text x="1096" y="592" fill="#a8b8cc" font-size="20" font-weight="400" text-anchor="middle">Verify</text>
+<text x="52" y="630" fill="#a8b8cc" font-size="18" font-weight="400" >Illustrated walkthrough · timing condensed · step 3 of 5</text>
+</g>
+</svg>
