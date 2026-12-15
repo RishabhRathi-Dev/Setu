@@ -38,7 +38,7 @@ DEMO PASSED (single-node broker transaction; external effects are a separate bou
 
 The run retained its raw evidence locally under `examples/target/recovery-demo-jbqpmit3/`. That directory is ignored and is not required to view these assets. New runs create their own directory containing `result.txt`, `environment.json`, logs, metrics and broker data. Keep raw evidence local and preserve it when refreshing the media.
 
-The animated version uses five illustrated scenes based on that verified sequence. It plays once over 20.5 seconds; timing does not represent broker latency. The source frames are [fetch](recovery-steps/01.svg), [commit and lost reply](recovery-steps/02.svg), [identified retry](recovery-steps/03.svg), [checkpoint and restart](recovery-steps/04.svg), and [recovered result](recovery-steps/05.svg).
+The animated version uses five illustrated scenes based on that verified sequence. It loops continuously, with each cycle lasting 20.5 seconds; timing does not represent broker latency. The source frames are [fetch](recovery-steps/01.svg), [commit and lost reply](recovery-steps/02.svg), [identified retry](recovery-steps/03.svg), [checkpoint and restart](recovery-steps/04.svg), and [recovered result](recovery-steps/05.svg).
 
 <details>
 <summary>Play the illustrated recovery walkthrough</summary>

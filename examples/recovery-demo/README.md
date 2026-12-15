@@ -14,7 +14,7 @@ The same command works on Windows and Linux/macOS (use `python3` if appropriate)
 
 ![Recovery walkthrough from one fetched input through lost reply, identified retry, forced restart and recovered output and progress](../../docs/media/recovery-demo.gif)
 
-*Illustrated sequence, with condensed timing, based on the recorded run below. The GIF plays once; the numbered steps and static output carry the same information.*
+*Illustrated sequence, with condensed timing, based on the recorded run below. The GIF loops continuously; the numbered steps and static output carry the same information.*
 
 1. Create `orders` and `enriched`, join a managed consumer, and produce one order.
 2. Fetch the input with its assignment generation.

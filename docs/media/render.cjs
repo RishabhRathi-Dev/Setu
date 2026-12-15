@@ -22,17 +22,17 @@ async function main() {
     const gif = path.join(source, 'recovery-demo.gif');
     await sharp(Buffer.concat(frames), {
         raw: {width, height: height * frames.length, channels: 4, pageHeight: height},
-    }).gif({loop: 1, delay: [3500, 3500, 3500, 3500, 6500], colours: 128, dither: 0}).toFile(gif);
+    }).gif({loop: 0, delay: [3500, 3500, 3500, 3500, 6500], colours: 128, dither: 0}).toFile(gif);
     const png = path.join(source, 'recovery-demo.png');
     await sharp(path.join(source, 'recovery-demo.svg')).png().toFile(png);
     const metadata = await sharp(gif, {animated: true}).metadata();
-    if (metadata.pages !== steps.length || metadata.pageHeight !== height) {
-        throw new Error('GIF export did not preserve every storyboard frame');
+    if (metadata.pages !== steps.length || metadata.pageHeight !== height || metadata.loop !== 0) {
+        throw new Error('GIF export did not preserve every storyboard frame and continuous looping');
     }
     for (const file of [gif, png]) {
         console.log(`${path.basename(file)}: ${(await fs.stat(file)).size} bytes`);
     }
-    console.log(`GIF: ${metadata.pages} frames, ${metadata.delay.join('/')} ms; plays once`);
+    console.log(`GIF: ${metadata.pages} frames, ${metadata.delay.join('/')} ms; loops continuously`);
 }
 
 main().catch(error => {
