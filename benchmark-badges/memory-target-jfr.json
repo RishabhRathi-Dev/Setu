@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "label": "memory JFR",
-  "message": "1.54 GiB/s alloc, 64.6 ms GC (CI)",
-  "color": "orange",
+  "message": "1.66 GiB/s alloc, 10.7 ms GC (CI)",
+  "color": "green",
   "sourceScope": "CI",
-  "sourceRevision": "2c80341c0cf7297f6c0a94a2f02f1643f876e1c9",
-  "sourceUrl": "https://github.com/RishabhRathi-Dev/Setu/actions/runs/49565440746"
+  "sourceRevision": "5820e9987118f1bd98be03c843fb7489627475d2",
+  "sourceUrl": "https://github.com/RishabhRathi-Dev/Setu/actions/runs/49838553912"
 }
