@@ -1,11 +1,18 @@
 package io.setu.core.broker;
 
 import io.setu.core.protocol.*;
+import io.setu.storage.log.FileWriteQueueOptions;
+import io.setu.storage.log.MessageFrame;
 import io.setu.storage.log.MessageLogs;
 import io.setu.storage.log.StorageMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.List;
@@ -108,6 +115,48 @@ class TransactionTests {
             assertThrows(BrokerException.class, () -> broker.execute(invalid));
             assertTrue(broker.execute(request(Command.FETCH, "output", 0, null)).records().isEmpty());
             assertEquals(0, broker.execute(transaction).offset());
+        }
+    }
+
+    private DefaultBroker boundedBroker(long maxBytes) throws IOException {
+        return new DefaultBroker(StorageMode.FILE, directory, 1024, MessageLogs.DEFAULT_QUEUE_BLOCK_BYTES,
+                DefaultBroker.DEFAULT_ACK_TIMEOUT_MILLIS, DefaultBroker.DEFAULT_CONSUMER_INACTIVITY_TIMEOUT_MILLIS,
+                DefaultBroker.DEFAULT_MAX_RETAINED_MEMORY_BYTES, new FileWriteQueueOptions(maxBytes, 1));
+    }
+
+    private MessageFrame frame(BrokerRequest request) throws IOException {
+        byte[] bytes = ProtocolCodec.encodeRequest(request);
+        return MessageFrame.readFrom(new DataInputStream(new ByteArrayInputStream(bytes)), bytes.length);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Command.class, names = {"PRODUCE_IDEMPOTENT", "TRANSACT"})
+    void outputQueueRejectionLeavesJournalAndProducerSequenceUntouched(Command command) throws Exception {
+        var fitting = frame(write(command, 0, 0, List.of(new byte[]{1}, new byte[]{2})));
+        var oversized = frame(write(command, 0, 0, List.of(new byte[]{1}, new byte[]{2, 3})));
+        // Charge both record wrappers, but only one shared request frame.
+        long limit = fitting.length() + 2 * 32L;
+        var inputOffset = request(Command.FETCH_OFFSET, "input", 0, "member");
+        var output = request(Command.FETCH, "output", 0, null);
+        try (var broker = boundedBroker(limit)) {
+            initialize(broker);
+            var rejected = assertThrows(BrokerException.class, () -> broker.execute(ProtocolCodec.decodeRequest(oversized)));
+            assertEquals(ErrorCode.QUOTA_EXCEEDED, rejected.errorCode());
+            assertTrue(broker.isReady());
+            assertEquals(0, broker.execute(inputOffset).offset());
+            assertTrue(broker.execute(output).records().isEmpty());
+        }
+        try (var broker = boundedBroker(limit)) {
+            assertEquals(0, broker.execute(inputOffset).offset());
+            assertTrue(broker.execute(output).records().isEmpty());
+            broker.execute(request(Command.FETCH, "input", 0, "member"));
+            assertEquals(0, broker.execute(ProtocolCodec.decodeRequest(fitting)).offset());
+        }
+        // An already committed retry needs no queue capacity, even under a tighter limit.
+        try (var broker = boundedBroker(1)) {
+            assertEquals(0, broker.execute(ProtocolCodec.decodeRequest(fitting)).offset());
+            assertEquals(2, broker.execute(output).records().size());
+            assertEquals(command == Command.TRANSACT ? 1 : 0, broker.execute(inputOffset).offset());
         }
     }
 

@@ -33,7 +33,8 @@ def main():
     run = Path(tempfile.mkdtemp(prefix="recovery-demo-", dir=base))
     classes = run / "classes"
     classes.mkdir()
-    classpath = os.pathsep.join([str(classes), str(ROOT / "setu-server/target/lib/*"), str(ROOT / "setu-server/target/setu-server-1.0.0-SNAPSHOT.jar")])
+    # javac and java follow the server manifest's Class-Path, including the exact dependency versions.
+    classpath = os.pathsep.join([str(classes), str(ROOT / "setu-server/target/setu-server-1.0.0-SNAPSHOT.jar")])
     name = "MixedWorkloadProbe" if args.contention else "RecoveryDemo"
     subprocess.run([javac, "--release", "26", "-cp", classpath, "-d", str(classes), str(ROOT / f"examples/recovery-demo/{name}.java")], cwd=ROOT, check=True)
     command = [java, "@config/jvm.options", "-Dsetu.log.level=WARN", "-cp", classpath, name]

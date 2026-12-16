@@ -379,6 +379,14 @@ public final class DefaultBroker implements Broker {
             throw new BrokerException(ErrorCode.BAD_REQUEST, "Record exceeds configured maximum size");
         if (request.command() == Command.TRANSACT) validateTransactionCommit(request.options().commit());
         output.awaitPendingWrites();
+        // The exclusive transaction gate keeps the drained queue available through applyTransaction.
+        // Once the journal is forced, a capacity rejection would leave a committed output to recover.
+        if (output instanceof io.setu.storage.log.GroupCommitMessageLog writer) {
+            try { writer.checkAppendAdmission(request.payloads()); }
+            catch (LogCapacityExceededException exhausted) {
+                throw new BrokerException(ErrorCode.QUOTA_EXCEEDED, exhausted.getMessage(), exhausted);
+            }
+        }
         long firstOffset = output.nextOffset();
         Math.addExact(firstOffset, request.valueCount());
         byte[] entry = java.nio.ByteBuffer.allocate(12 + canonical.length)
@@ -524,9 +532,10 @@ public final class DefaultBroker implements Broker {
             consumer = consumers.get(new ConsumerKey(request.groupId(), request.memberId()));
             if (consumer == null || !consumer.topic.equals(request.topic()))
                 throw new BrokerException(ErrorCode.BAD_REQUEST, "Consumer group member is not registered for this topic");
-            if (storageMode == StorageMode.IN_MEMORY)
-                startOffset = Math.max(startOffset, consumer.nextOffsets.getOrDefault(request.partition(), log.nextOffset()));
             if (consumer.managed) validateOwnership(request);
+            // Decide whether to wait at the effective read position. Explicit FILE members can replay history.
+            if (storageMode == StorageMode.IN_MEMORY || consumer.managed)
+                startOffset = Math.max(startOffset, consumer.nextOffsets.get(request.partition()));
         }
         PartitionProgress progress = topics.get(request.topic()).progress().get(request.partition());
         if (request.waitMillis() > 0 && request.maxBytes() > 0 && startOffset >= log.nextOffset()) {
@@ -562,6 +571,7 @@ public final class DefaultBroker implements Broker {
                                           ConsumerState consumer, PartitionProgress progress) throws IOException {
         ensureOpen();
         validateOwnership(request);
+        // A managed commit may have advanced the partition while this fetch waited.
         if (consumer != null && consumer.managed)
             startOffset = Math.max(startOffset, consumer.nextOffsets.get(request.partition()));
         if (consumer != null && consumers.get(new ConsumerKey(request.groupId(), request.memberId())) != consumer)

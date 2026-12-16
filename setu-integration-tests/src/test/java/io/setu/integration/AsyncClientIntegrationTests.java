@@ -8,6 +8,8 @@ import io.setu.server.connection.FramedConnectionHandler;
 import io.setu.server.dispatcher.BrokerRequestHandler;
 import io.setu.server.tcp.TcpServer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -23,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class AsyncClientIntegrationTests {
     private static SetuClient connect(int port) throws java.io.IOException {
         return SetuClient.connectPlain("127.0.0.1", port, 2000, 2000, 1024 * 1024);
+    }
+
+    private static void assertQueueFull(CompletableFuture<BrokerResponse> response) {
+        assertInstanceOf(RejectedExecutionException.class,
+                assertThrows(ExecutionException.class, () -> response.get(1, TimeUnit.SECONDS)).getCause());
     }
 
     @Test void typedBatchSnapshotsQueuedBytesAndListAndRejectsBeforeCopying() throws Exception {
@@ -53,9 +60,11 @@ class AsyncClientIntegrationTests {
                     @Override public byte[] get(int index) { throw new AssertionError("Rejected batch was inspected"); }
                     @Override public int size() { throw new AssertionError("Rejected batch was inspected"); }
                 };
-                var rejected = client.produceBatch("batches", 0, inaccessible);
-                assertInstanceOf(RejectedExecutionException.class,
-                        assertThrows(ExecutionException.class, () -> rejected.get(1, TimeUnit.SECONDS)).getCause());
+                var producer = new ProducerIdentity("publisher", 0, 0);
+                var commit = new ConsumerCommit("group", "member", "batches", 0, 1, -1);
+                assertQueueFull(client.produceBatch("batches", 0, inaccessible));
+                assertQueueFull(client.produceIdempotent("batches", 0, inaccessible, producer));
+                assertQueueFull(client.transact("batches", 0, inaccessible, producer, commit));
                 release.countDown();
                 assertEquals(ErrorCode.NONE, running.get(5, TimeUnit.SECONDS).errorCode());
                 var appended = queued.get(5, TimeUnit.SECONDS);
@@ -105,39 +114,121 @@ class AsyncClientIntegrationTests {
         }
     }
 
+    private static TcpServer gatedMetadataServer(DefaultBroker broker, CountDownLatch receiving, CountDownLatch release) {
+        var handler = new BrokerRequestHandler(broker);
+        return new TcpServer(new InetSocketAddress("127.0.0.1", 0), new FramedConnectionHandler(bytes -> {
+            if (ProtocolCodec.decodeRequest(bytes).command() == Command.METADATA) {
+                receiving.countDown();
+                try { if (!release.await(5, TimeUnit.SECONDS)) throw new java.io.IOException("gate timed out"); }
+                catch (InterruptedException error) { throw new java.io.IOException(error); }
+            }
+            return handler.handle(bytes);
+        }));
+    }
+
     @Test void slowResponseBoundsQueueAndCancelledBatchDoesNotReachBroker() throws Exception {
         var receiving = new CountDownLatch(1);
         var release = new CountDownLatch(1);
-        try (var broker = new DefaultBroker(1024);
-             var server = new TcpServer(new InetSocketAddress("127.0.0.1", 0),
-                     new FramedConnectionHandler(1024 * 1024, bytes -> {
-                         if (ProtocolCodec.decodeRequest(bytes).command() == Command.METADATA) {
-                             receiving.countDown();
-                             try { if (!release.await(5, TimeUnit.SECONDS)) throw new java.io.IOException("gate timed out"); }
-                             catch (InterruptedException error) { throw new java.io.IOException(error); }
-                         }
-                         return new BrokerRequestHandler(broker).handle(bytes);
-                     }))) {
+        try (var broker = new DefaultBroker(1024); var server = gatedMetadataServer(broker, receiving, release)) {
             server.start();
             int port = server.localAddress().getPort();
             try (var setup = connect(port)) {
                 assertEquals(ErrorCode.NONE, setup.createTopic("cancel", 1).errorCode());
             }
-            try (var client = new AsyncSetuClient(() -> connect(port), 1, 2, 0)) {
+            try (var client = new AsyncSetuClient(() -> connect(port), 1, 1, 0)) {
                 var metadata = new BrokerRequest(0, Command.METADATA, null, -1, -1, -1, null, 0, null, null);
                 var running = client.request(metadata);
                 assertTrue(receiving.await(5, TimeUnit.SECONDS));
                 var cancelled = client.produceBatch("cancel", 0, List.of(new byte[]{1}));
+                assertQueueFull(client.request(metadata));
                 assertTrue(cancelled.cancel(false));
-                var barrier = client.request(metadata);
-                assertInstanceOf(RejectedExecutionException.class, assertThrows(ExecutionException.class,
-                        () -> client.request(metadata).get(1, TimeUnit.SECONDS)).getCause());
+                var replacement = client.produceBatch("cancel", 0, List.of(new byte[]{2}));
+                assertQueueFull(client.request(metadata));
+                var continuation = running.thenCompose(ignored -> client.request(metadata));
                 release.countDown();
                 assertEquals(ErrorCode.NONE, running.get(5, TimeUnit.SECONDS).errorCode());
-                assertEquals(ErrorCode.NONE, barrier.get(5, TimeUnit.SECONDS).errorCode());
-                assertEquals(0, client.produceBatch("cancel", 0, List.of(new byte[]{2}))
-                        .get(5, TimeUnit.SECONDS).offset());
+                var appended = replacement.get(5, TimeUnit.SECONDS);
+                assertEquals(ErrorCode.NONE, appended.errorCode());
+                assertEquals(0, appended.offset());
+                assertEquals(ErrorCode.NONE, continuation.get(5, TimeUnit.SECONDS).errorCode());
             } finally { release.countDown(); }
+        }
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void keyedWriteKeepsItsSlotThroughMetadataUnlessCancelled(boolean cancel) throws Exception {
+        var receiving = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        try (var broker = new DefaultBroker(1024); var server = gatedMetadataServer(broker, receiving, release)) {
+            server.start();
+            int port = server.localAddress().getPort();
+            try (var setup = connect(port)) {
+                assertEquals(ErrorCode.NONE, setup.createTopic("orders", 1).errorCode());
+            }
+            try (var client = new AsyncSetuClient(() -> connect(port), 1, 1, 0)) {
+                var keyed = client.produce("orders", "key", new byte[]{1});
+                assertTrue(receiving.await(5, TimeUnit.SECONDS));
+                var queued = client.produce("orders", 0, new byte[]{2});
+                assertQueueFull(client.produce("orders", 0, new byte[]{3}));
+                if (cancel) assertTrue(keyed.cancel(false));
+                release.countDown();
+                if (!cancel) {
+                    var first = keyed.get(5, TimeUnit.SECONDS);
+                    assertEquals(ErrorCode.NONE, first.errorCode());
+                    assertEquals(0, first.offset());
+                }
+                var next = queued.get(5, TimeUnit.SECONDS);
+                assertEquals(ErrorCode.NONE, next.errorCode());
+                assertEquals(cancel ? 0 : 1, next.offset());
+            } finally { release.countDown(); }
+        }
+    }
+
+    @Test void keyedWriteRetriesLostMetadataButNeverRepeatsProduceAfterALostReply() throws Exception {
+        var commands = new ConcurrentLinkedQueue<Command>();
+        try (var server = new TcpServer(new InetSocketAddress("127.0.0.1", 0), new FramedConnectionHandler(bytes -> {
+            var request = ProtocolCodec.decodeRequest(bytes);
+            commands.add(request.command());
+            if (commands.size() == 1 || request.command() == Command.PRODUCE)
+                throw new java.io.IOException("drop reply");
+            return ProtocolCodec.encodeResponse(new BrokerResponse(request.correlationId(), Command.METADATA,
+                    ErrorCode.NONE, "", -1, List.of(), java.util.Map.of("orders", 1)));
+        }))) {
+            server.start();
+            try (var client = new AsyncSetuClient(() -> connect(server.localAddress().getPort()), 1, 1, 2)) {
+                var write = client.produce("orders", "key", new byte[]{1});
+                assertInstanceOf(java.io.IOException.class,
+                        assertThrows(ExecutionException.class, () -> write.get(5, TimeUnit.SECONDS)).getCause());
+                assertEquals(List.of(Command.METADATA, Command.METADATA, Command.PRODUCE), List.copyOf(commands));
+            }
+        }
+    }
+
+    @Test void localRequestFailuresDoNotRetryOrDiscardAHealthyConnection() throws Exception {
+        var opened = new AtomicInteger();
+        var received = new ConcurrentLinkedQueue<Command>();
+        try (var server = new TcpServer(new InetSocketAddress("127.0.0.1", 0), new FramedConnectionHandler(bytes -> {
+            var request = ProtocolCodec.decodeRequest(bytes);
+            received.add(request.command());
+            return ProtocolCodec.encodeResponse(BrokerResponse.ok(request.correlationId(), request.command()));
+        }))) {
+            server.start();
+            try (var client = new AsyncSetuClient(() -> {
+                opened.incrementAndGet();
+                return SetuClient.connectPlain("127.0.0.1", server.localAddress().getPort(), 2000, 2000, 128);
+            }, 1, 1, 2)) {
+                var invalid = new BrokerRequest(1, Command.FETCH, "orders", 0, -1, 1024, null, 0, null, null);
+                assertInstanceOf(ProtocolException.class, assertThrows(ExecutionException.class,
+                        () -> client.request(invalid).get(5, TimeUnit.SECONDS)).getCause());
+                var oversized = client.produceIdempotent("orders", 0, List.of(new byte[128]),
+                        new ProducerIdentity("publisher", 0, 0));
+                assertInstanceOf(java.io.IOException.class,
+                        assertThrows(ExecutionException.class, () -> oversized.get(5, TimeUnit.SECONDS)).getCause());
+                var metadata = new BrokerRequest(2, Command.METADATA, null, -1, -1, -1, null, 0, null, null);
+                assertEquals(ErrorCode.NONE, client.request(metadata).get(5, TimeUnit.SECONDS).errorCode());
+                assertEquals(List.of(Command.METADATA), List.copyOf(received));
+                assertEquals(1, opened.get());
+            }
         }
     }
 

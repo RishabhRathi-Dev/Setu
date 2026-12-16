@@ -4,6 +4,12 @@ import io.setu.core.protocol.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
+import java.util.AbstractList;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ManagedGroupTests {
@@ -11,6 +17,63 @@ class ManagedGroupTests {
 
     private BrokerRequest member(Command command, String member) {
         return new BrokerRequest(1, command, "orders", 1, 0, 1024, null, 4, "group", member);
+    }
+
+    private BrokerRequest consumeFirstRecord(DefaultBroker broker, Command join) throws Exception {
+        broker.execute(member(Command.CREATE_TOPIC, "a"));
+        var assignment = broker.execute(member(join, "a")).assignment();
+        long generation = assignment == null ? -1 : assignment.generation();
+        broker.execute(new BrokerRequest(1, Command.PRODUCE, "orders", 1, -1, -1, new byte[]{1}, 0, null, null));
+        var fetch = member(Command.FETCH, "a").withGeneration(generation);
+        assertEquals(0, broker.execute(fetch).records().getFirst().offset());
+        broker.execute(new BrokerRequest(1, Command.COMMIT_OFFSET, "orders", 1, 1, 0, null, 0, "group", "a")
+                .withGeneration(generation));
+        return fetch;
+    }
+
+    @Test void managedLongPollWaitsAtCommittedEndWhenRequestedOffsetIsBehind() throws Exception {
+        try (var broker = new DefaultBroker(directory, 1024); var workers = Executors.newVirtualThreadPerTaskExecutor()) {
+            var fetch = consumeFirstRecord(broker, Command.JOIN_MANAGED_GROUP).withWaitMillis(5000);
+            var pending = workers.submit(() -> broker.execute(fetch));
+            assertThrows(TimeoutException.class, () -> pending.get(100, TimeUnit.MILLISECONDS));
+            broker.execute(new BrokerRequest(1, Command.PRODUCE, "orders", 1, -1, -1, new byte[]{2}, 0, null, null));
+            var records = pending.get(2, TimeUnit.SECONDS).records();
+            assertEquals(1, records.size());
+            assertEquals(1, records.getFirst().offset());
+        }
+    }
+
+    @Test void rebalanceWakesAndFencesLongPollAtCommittedEnd() throws Exception {
+        try (var broker = new DefaultBroker(directory, 1024); var workers = Executors.newVirtualThreadPerTaskExecutor()) {
+            var fetch = consumeFirstRecord(broker, Command.JOIN_MANAGED_GROUP).withWaitMillis(5000);
+            var pending = workers.submit(() -> broker.execute(fetch));
+            assertThrows(TimeoutException.class, () -> pending.get(100, TimeUnit.MILLISECONDS));
+            var assignment = broker.execute(member(Command.JOIN_MANAGED_GROUP, "b")).assignment();
+            assertEquals(1, assignment.nextOffsets().get(1));
+            var failure = assertThrows(ExecutionException.class, () -> pending.get(2, TimeUnit.SECONDS));
+            assertEquals(ErrorCode.STALE_GENERATION, assertInstanceOf(BrokerException.class, failure.getCause()).errorCode());
+        }
+    }
+
+    @Test void explicitFileMemberCanReplayAcknowledgedRecordsWithLongPolling() throws Exception {
+        try (var broker = new DefaultBroker(directory, 1024)) {
+            var fetch = consumeFirstRecord(broker, Command.JOIN_GROUP);
+            assertEquals(0, broker.execute(fetch.withWaitMillis(250)).records().getFirst().offset());
+        }
+    }
+
+    @Test void ownerUsesOneMembershipSnapshotDuringRebalance() {
+        var group = new ManagedGroup(2);
+        group.members = new AbstractList<>() {
+            @Override public String get(int index) { return "a"; }
+            @Override public int size() {
+                // Simulate the last member leaving between the size check and owner lookup.
+                group.members = List.of();
+                return 1;
+            }
+        };
+        assertEquals("a", group.owner(1));
+        assertEquals("", group.owner(1));
     }
 
     @Test void expiryReassignsOwnershipAndDoesNotReviveTheExpiredMemberOnRestart() throws Exception {

@@ -14,6 +14,7 @@ final class ManagedGroup {
     }
 
     String owner(int partition) {
-        return members.isEmpty() || partition < 0 ? "" : members.get(partition % members.size());
+        List<String> snapshot = members;
+        return snapshot.isEmpty() || partition < 0 ? "" : snapshot.get(partition % snapshot.size());
     }
 }

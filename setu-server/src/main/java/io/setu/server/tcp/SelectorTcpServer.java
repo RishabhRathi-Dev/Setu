@@ -122,24 +122,37 @@ public final class SelectorTcpServer implements AutoCloseable {
     }
     private void accept() throws IOException {
         SocketChannel channel;
-        while ((channel = listener.accept()) != null) {
+        while (running.get() && (channel = listener.accept()) != null) {
             acceptedConnections.increment();
-            if (clients.size() >= options.maxConnections()) { rejectedConnections.increment(); channel.close(); continue; }
-            BufferLease connectionCredit = null;
-            try {
-                connectionCredit = requests.reserve(1024);
-                channel.configureBlocking(false);
-                channel.setOption(StandardSocketOptions.TCP_NODELAY, true);
-                SelectorClient client = new SelectorClient(channel, connectionCredit);
-                client.key = channel.register(selector, SelectionKey.OP_READ, client);
-                clients.add(client);
-                LOG.debug("Selector session opened session={} peer={} active_connections={}", client.sessionId, channel.getRemoteAddress(), clients.size());
-            } catch (BufferBudgetExceededException e) { channel.close(); }
-            catch (IOException | RuntimeException e) {
-                if (connectionCredit != null) connectionCredit.close();
-                channel.close(); throw e;
+            if (clients.size() >= options.maxConnections()) {
+                rejectedConnections.increment();
+                closeChannel(channel);
+                continue;
             }
+            registerClient(channel);
         }
+    }
+    // The listener owns accept failures. Setup failures belong only to the accepted socket.
+    void registerClient(SocketChannel channel) {
+        BufferLease connectionCredit = null;
+        try {
+            connectionCredit = requests.reserve(1024);
+            channel.configureBlocking(false);
+            channel.setOption(StandardSocketOptions.TCP_NODELAY, true);
+            var peer = LOG.isDebugEnabled() ? channel.getRemoteAddress() : null;
+            SelectorClient client = new SelectorClient(channel, connectionCredit);
+            client.key = channel.register(selector, SelectionKey.OP_READ, client);
+            clients.add(client);
+            LOG.debug("Selector session opened session={} peer={} active_connections={}", client.sessionId, peer, clients.size());
+        } catch (IOException | RuntimeException failure) {
+            if (connectionCredit != null) connectionCredit.close();
+            closeChannel(channel);
+            if (failure instanceof BufferBudgetExceededException) LOG.debug("Selector connection admission rejected");
+            else if (running.get()) LOG.warn("Selector connection setup failed", failure);
+        }
+    }
+    private static void closeChannel(SocketChannel channel) {
+        try { channel.close(); } catch (IOException ignored) { }
     }
     private void read(SelectionKey key, SelectorClient client) throws IOException {
         if (client.body == null) {
@@ -220,7 +233,7 @@ public final class SelectorTcpServer implements AutoCloseable {
     private void closeClient(SelectorClient client) {
         if (client == null) return;
         client.key.cancel();
-        try { client.channel.close(); } catch (IOException ignored) { }
+        closeChannel(client.channel);
         if (client.requestCredit != null) { client.requestCredit.close(); client.requestCredit = null; }
         if (client.responseCredit != null) { client.responseCredit.close(); client.responseCredit = null; }
         client.connectionCredit.close();
@@ -233,7 +246,7 @@ public final class SelectorTcpServer implements AutoCloseable {
         selector.wakeup();
         if (listener != null) listener.close();
         // Closing sockets lets any asynchronous dispatch observe cancellation on its next write.
-        for (SelectorClient client : clients) try { client.channel.close(); } catch (IOException ignored) { }
+        for (SelectorClient client : clients) closeChannel(client.channel);
         boolean interrupted = false;
         if (eventThread != null && eventThread != Thread.currentThread()) {
             while (eventThread.isAlive()) try { eventThread.join(); } catch (InterruptedException e) { interrupted = true; }
