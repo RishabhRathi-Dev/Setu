@@ -66,6 +66,8 @@ class ClientFailureIntegrationTests {
                 assertThrows(IOException.class, client::metadata, failure);
                 var closed = assertThrows(IOException.class, client::metadata, failure);
                 assertTrue(closed.getMessage().contains("closed"), failure);
+                var batch = assertThrows(IOException.class, () -> client.produceBatch("orders", 0, List.of()), failure);
+                assertTrue(batch.getMessage().contains("closed"), failure);
                 serving.get(3, TimeUnit.SECONDS);
             }
         }

@@ -8,7 +8,7 @@ Requires JDK 26 and Python 3.10+. From the repository root:
 python examples/recovery-demo/run.py
 ```
 
-The same command works on Windows and Linux/macOS (use `python3` if appropriate). It builds the server with the Maven Wrapper, compiles the example, and runs it. `--skip-build` reuses a previously packaged server. No third-party Python packages or database are required.
+The same command works on Windows and Linux/macOS (use `python3` if appropriate). It builds the server with the Maven Wrapper, compiles the example, and runs it. `--skip-build` reuses a previously packaged server. Both compilation and execution follow the server JAR's manifest so older dependency versions left in `target/lib/` cannot override the selected versions. No third-party Python packages or database are required.
 
 ## What happens
 

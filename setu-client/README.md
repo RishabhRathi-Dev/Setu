@@ -100,7 +100,9 @@ The connection factory arguments are host, port, connect timeout, read timeout a
 | `fetchOffset` | Look up a registered member's acknowledged next offset for restart resumption |
 | `request` | Send a typed `BrokerRequest` directly |
 
-Every request receives a correlation ID; responses must match both command and correlation. Broker denials return `BrokerResponse.errorCode()` rather than automatically throwing. Socket, framing, decoding and response-matching failures throw exceptions, close the socket, and permanently invalidate the connection. Subsequent calls fail locally; create a new client explicitly. Normal broker error responses keep the connection reusable. The client does not retry or reconnect; a failed produce can still have an uncertain outcome.
+Every response must match the request's command and correlation ID. Check `BrokerResponse.errorCode()` for broker denials. A local encoding error or a request larger than the client's frame limit fails before transmission and leaves the connection reusable. A structured broker error also leaves it reusable.
+
+Socket failures, malformed replies and response mismatches throw exceptions and permanently close the connection. Subsequent calls fail locally. Create a new client explicitly. A lost produce reply can still mean the write succeeded.
 
 Calls on one `SetuClient` instance are serialized. Another thread can call `close()` to close the socket and cancel a blocked read or write, including when the read timeout is zero. Codec buffers are cleared under the request lock after socket cancellation. `produceBatch` requires a nonempty batch within the [protocol limits](../setu-core/README.md#protocol); offsets follow list order. Durable acknowledgements follow the broker's [force boundary](../setu-storage/README.md#durability-and-recovery).
 
@@ -183,7 +185,7 @@ Start with a small connection count matched to independent work, then measure th
 
 The constructor's queue capacity counts **waiting requests**, separately from up to `connectionCount` active requests. It is not a byte budget: large payloads, caller-held futures and callback state also consume memory. Bound application submissions as in the example instead of building an unbounded list of futures. Queue saturation fails the future with `RejectedExecutionException`; apply backpressure before submitting more work. Increasing the queue mainly permits more waiting, not more active socket exchanges.
 
-Explicit `produce` and `produceBatch` reserve submission capacity before copying caller payloads; a full pool rejects them without copying their payloads. Admission counts preparing/running requests plus queued requests, bounded by connection count plus queue capacity. A caller constructing a `BrokerRequest` owns that construction cost before `request` can admit it.
+Both `produce` overloads, `produceBatch`, `produceIdempotent` and `transact` reserve capacity before copying caller payloads. The limit on preparing, running and queued requests combined is the connection count plus queue capacity. A keyed write holds a single slot through metadata lookup and production, even if the queue fills during lookup. Callers constructing a `BrokerRequest` pay that construction cost before `request` can admit it.
 
 ### Ordering and retries
 
@@ -193,9 +195,11 @@ Concurrent writes across connections have no submission-order guarantee; await o
 
 Keyed routing chooses a partition, not a dedicated ordered connection. Keep one unresolved operation per application ordering scope; for idempotent/transactional writes, that scope is `(producer ID, topic, partition)`. The example uses one unresolved write per partition. Check the broker result before submitting its successor, and resolve an uncertain identified write using the original identity, epoch, sequence and contents before advancing the sequence.
 
-`METADATA`, `FETCH`, `FETCH_OFFSET`, `GROUP_ASSIGNMENT`, `PRODUCE_IDEMPOTENT` and `TRANSACT` retry I/O failures within the configured count. Identified write retries preserve producer epoch, sequence and contents. Structured broker errors and ordinary/accepted writes are never retried. Cancellation skips a task that has not started; cancelling a future does not undo an active broker operation. `close()` closes sockets and completes running/queued request futures exceptionally. Read timeouts must still exceed long-poll waits.
+`METADATA`, `FETCH`, `FETCH_OFFSET`, `GROUP_ASSIGNMENT`, `PRODUCE_IDEMPOTENT` and `TRANSACT` retry connection and wire I/O failures within the configured count. Identified write retries preserve producer epoch, sequence and contents. For keyed writes only the metadata lookup can retry. Local encoding errors, outgoing frame-size violations, structured broker errors and ordinary or accepted writes never trigger retries.
 
-A slow response or long poll occupies one worker/connection until completion. Other workers can serve queued requests; if every connection is occupied, later requests wait in the bounded FIFO queue or are rejected when full. A cancelled queued task keeps its slot until a worker dequeues and skips it. Applications needing independent long-poll and write latency can use separate client pools. See the [isolated client comparison](../setu-benchmark/README.md#client-pool-and-batch-comparison) for sustained measurements and saturation diagnostics. `SetuClient` continues to serialize exchanges on each connection.
+Calling `cancel(false)` on a queued future removes the task and frees its slot immediately. An in-flight exchange still occupies its connection until it returns. The worker checks cancellation before each retry and before sending a routed write after metadata lookup. Cancellation cannot undo a write already sent. `close()` closes sockets and completes outstanding futures exceptionally.
+
+Keep read timeouts longer than long-poll waits. If every connection is busy, later requests wait in the bounded FIFO queue or are rejected when full. Separate pools let writes proceed independently of long polls. See the [isolated client comparison](../setu-benchmark/README.md#client-pool-and-batch-comparison) for sustained measurements and saturation diagnostics.
 
 ## Managed and transactional APIs
 

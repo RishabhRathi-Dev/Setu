@@ -125,7 +125,9 @@ The suites cover resource planning/enforcement, parser validation, sustained/tar
 
 ## Distribution and source quality
 
-`python scripts/check-source.py` checks tracked/new source formatting without dependencies. The compiler treats selected empty-statement, fallthrough, finally and override warnings as errors. `python scripts/package-distribution.py` packages a built server into a versioned ZIP and SHA-256 manifests. `python scripts/verify-distribution.py` checks hashes and exercises the launcher from an extracted temporary directory. Distribution CI runs these checks and the [recovery demo](../examples/recovery-demo/README.md) on Linux and Windows.
+`python scripts/check-source.py` checks tracked/new source formatting without dependencies. The compiler treats selected empty-statement, fallthrough, finally and override warnings as errors.
+
+Run `python scripts/package-distribution.py` to build the versioned [distribution ZIP](../docs/distribution.md) and SHA-256 manifests. The packager includes the dependencies listed in the server JAR's manifest and ignores older versions left in `target/lib/`. If a listed dependency is missing, rebuild the server before packaging. Run `python scripts/verify-distribution.py` to check hashes, launcher startup, readiness and metrics. Distribution CI runs these checks and the [recovery demo](../examples/recovery-demo/README.md) on Linux and Windows.
 
 `python scripts/check-docs.py` validates repository Markdown file links, heading anchors and the three generated root README marker pairs. It ignores example links inside fenced code blocks and leaves remote URL availability to the owning service.
 

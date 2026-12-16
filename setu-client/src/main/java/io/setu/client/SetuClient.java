@@ -116,6 +116,7 @@ public final class SetuClient implements AutoCloseable {
     }
 
     public synchronized BrokerResponse request(BrokerRequest request) throws IOException {
+        ensureOpen();
         try (var telemetry = new ClientTelemetry(tracer, request.command(), request.traceContext())) {
             var traced = request.withTraceContext(telemetry.propagation());
             var response = exchange(request.command(), request.correlationId(), request.topic(), request.partition(),
@@ -131,9 +132,17 @@ public final class SetuClient implements AutoCloseable {
         return this;
     }
 
+    boolean isClosed() { return closed; }
+
+    private void ensureOpen() throws IOException {
+        if (closed) throw new IOException("Client connection is closed");
+    }
+
     private synchronized BrokerResponse exchange(Command command, int correlation, String topic, int partition,
                                                   long offset, byte[] requestBytes) throws IOException {
-        if (closed) throw new IOException("Client connection is closed");
+        ensureOpen();
+        if (requestBytes.length > maxFrameSize)
+            throw new IOException("Frame exceeds maximum size: " + requestBytes.length);
         long started = LOG.isDebugEnabled() ? System.nanoTime() : 0;
         try {
             if (LOG.isDebugEnabled()) LOG.debug("Sending command={} correlation={} peer={} topic={} partition={} offset={} frame_bytes={}",
@@ -180,6 +189,7 @@ public final class SetuClient implements AutoCloseable {
 
     /** Writes a contiguous batch; the response offset is the first assigned offset. */
     public synchronized BrokerResponse produceBatch(String topic, int partition, List<byte[]> values) throws IOException {
+        ensureOpen();
         int correlation = nextId();
         try (var telemetry = new ClientTelemetry(tracer, Command.PRODUCE_BATCH, io.setu.core.protocol.TraceContext.NONE)) {
             var response = exchange(Command.PRODUCE_BATCH, correlation, topic, partition, -1,

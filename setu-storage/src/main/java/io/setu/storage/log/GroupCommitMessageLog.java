@@ -58,24 +58,45 @@ public final class GroupCommitMessageLog implements MessageLog {
         return enqueue(values, true).result();
     }
 
-    private PendingAppend enqueue(List<MessageValue> values, boolean asynchronous) throws IOException {
+    /**
+     * Checks current writer health and capacity without reserving a slot. Callers relying on this
+     * result must prevent concurrent appends and closure until they submit the same immutable batch.
+     */
+    public void checkAppendAdmission(List<MessageValue> values) throws IOException {
+        long bytes = batchBytes(values);
+        checkAdmission(state.get(), bytes);
+    }
+
+    private static long batchBytes(List<MessageValue> values) {
         if (values.isEmpty()) throw new IllegalArgumentException("empty batch");
-        List<MessageValue> owned = List.copyOf(values);
         long bytes = 0;
         MessageValue previous = null;
-        for (MessageValue value : owned) {
+        for (MessageValue value : values) {
             bytes = Math.addExact(bytes, 32L + (value.sharesFrameWith(previous) ? 0 : value.retainedArrayLength()));
             previous = value;
         }
+        return bytes;
+    }
+
+    private void checkAdmission(GroupCommitState current, long bytes) throws IOException {
+        if (current.closing()) throw new IOException("Partition writer is closed");
+        if (current.failed() != null) throw new IOException("Partition writer failed", current.failed());
+        if (maximumBytes > 0 && bytes > maximumBytes)
+            throw new LogCapacityExceededException("Batch requires " + bytes
+                    + " bytes but the partition write queue limit is " + maximumBytes);
+        if (current.requests() == Integer.MAX_VALUE || bytes > Long.MAX_VALUE - current.bytes()
+                || (maximumRequests > 0 && current.requests() >= maximumRequests)
+                || (maximumBytes > 0 && bytes > maximumBytes - current.bytes()))
+            throw new LogCapacityExceededException("Partition write queue is full; retry with backoff");
+    }
+
+    private PendingAppend enqueue(List<MessageValue> values, boolean asynchronous) throws IOException {
+        List<MessageValue> owned = List.copyOf(values);
+        long bytes = batchBytes(owned);
         PendingAppend pending = new PendingAppend(owned, bytes, asynchronous);
         while (true) {
             GroupCommitState before = state.get();
-            if (before.closing()) throw new IOException("Partition writer is closed");
-            if (before.failed() != null) throw new IOException("Partition writer failed", before.failed());
-            if (before.requests() == Integer.MAX_VALUE || bytes > Long.MAX_VALUE - before.bytes()
-                    || (maximumRequests > 0 && before.requests() >= maximumRequests)
-                    || (maximumBytes > 0 && bytes > maximumBytes - before.bytes()))
-                throw new LogCapacityExceededException("Partition write queue is full; retry with backoff");
+            checkAdmission(before, bytes);
             GroupCommitState after = new GroupCommitState(new GroupCommitEntry(pending, before.head()), before.bytes() + bytes,
                     before.requests() + 1, false, null);
             if (state.compareAndSet(before, after)) break;

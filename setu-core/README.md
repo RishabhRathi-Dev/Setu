@@ -77,7 +77,7 @@ Use `0` for the final argument to disable file expiry. The newest populated dail
 | Limits | Up to 10,000 topics and 1–1,024 contiguous partitions per topic |
 | Offsets | Dense, zero-based record offsets within each partition; batch produce returns the first offset |
 | Fetch | Whole records within a payload-byte budget; an oversized first record yields an empty page |
-| Long polling | Optional wait of 0–30,000 ms; append, timeout, eviction or shutdown wakes the request |
+| Long polling | Optional wait of 0–30,000 ms. Append, timeout, eviction, managed group rebalance or shutdown wakes the request. |
 | Membership | Explicit join, leave, heartbeat and next-offset acknowledgement; default 10,000 members / 100,000 summed partition memberships |
 | Expiry | Default 30-second acknowledgement / 60-second inactivity deadlines; maintenance runs every 10 ms |
 | Restart | File topics, records, active memberships and acknowledged progress recover; memory state is lost |
@@ -87,6 +87,8 @@ Memory members start at the partition end when they join. Acknowledgements recla
 File brokers force join, changed acknowledgement, leave and expiry events to a separate Chronicle journal in `@consumer-state/` before publishing the change. Startup replays the journal after recovering partitions; invalid committed metadata fails startup. Recovered members receive a fresh inactivity interval, and only acknowledged progress is restored: pending fetched records must be fetched again before acknowledging them. Heartbeats and fetched positions are not journaled. The journal also contains complete idempotent/transactional requests, is not subject to topic retention, and is compacted through [metadata checkpoints](../docs/journal-checkpoints.md); include the entire journal directory in backups and monitor disk use. Leave and expiry delete explicit membership progress, while managed group offsets remain. Fresh groups/file members still start at zero and can encounter a retained-history gap.
 
 Memory brokers share a 256 MiB retained-log budget by default. Whole-batch admission failure returns `QUOTA_EXCEEDED` without consuming offsets. Zero disables that budget. Protocol buffers and file indexes are outside it. See [storage ownership and admission](../setu-storage/README.md).
+
+Managed FILE fetches start at the greater of the requested offset and the group's committed next offset. If that position is at the partition end, a long poll waits for new records even when the requested offset is older. A rebalance fences pending fetches from the previous generation with `STALE_GENERATION`. Explicit FILE members can replay retained records before their acknowledged offset.
 
 Memory fetches use immutable snapshots outside the membership/long-poll lock. Durable storage serializes native I/O, while membership, acknowledgement and waiter coordination retain locks. CAS publication does not make the entire broker lock-free.
 
